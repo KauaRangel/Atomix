@@ -1,0 +1,68 @@
+---
+alwaysApply: true
+---
+
+---
+description: Diretrizes de arquitetura, infraestrutura e desenvolvimento do Atomix
+alwaysApply: true
+---
+
+# Atomix — regras do projeto
+
+## 1. Objetivo
+Desenvolver um aplicativo de streaming para organizar e reproduzir filmes e séries, com interface personalizável, biblioteca de mídia e suporte futuro a diferentes dispositivos.
+
+## 2. Arquitetura
+- Mantenha frontend, backend e acesso aos dados separados.
+- Utilize um backend central com API para atender a diferentes aplicativos.
+- Prepare a arquitetura para futuros clientes web, desktop, Android, iOS e televisões.
+- Evite duplicar regras de negócio entre os clientes.
+- Mantenha os módulos organizados e com responsabilidades bem definidas.
+
+## 3. Docker e infraestrutura
+- Utilize Docker para facilitar a execução e a configuração dos serviços do projeto quando apropriado.
+- Organize os serviços com Docker Compose quando houver múltiplos contêineres que precisem funcionar em conjunto.
+- Mantenha arquivos de configuração e instruções de inicialização organizados.
+- Utilize arquivos de ambiente para configurações sensíveis e não versione credenciais reais.
+- Documente como configurar, iniciar, interromper e atualizar os serviços.
+- Não adicione contêineres ou serviços desnecessários.
+
+## 4. API e documentação
+- Projete uma API consistente, segura e documentada.
+- Utilize OpenAPI e Swagger UI, quando compatíveis com a tecnologia escolhida, para disponibilizar uma documentação interativa da API.
+- Documente endpoints, métodos HTTP, parâmetros, autenticação, respostas e erros.
+- Mantenha a documentação sincronizada com a implementação real.
+- Separe a documentação da API da interface principal do streaming.
+- Não exponha informações sensíveis na documentação.
+
+## 5. Git e GitHub
+- Utilize Git para controlar as versões do código.
+- Organize os commits por mudanças lógicas, com mensagens claras que descrevam o que foi alterado.
+- Preserve um histórico compreensível para facilitar a identificação e a reversão de mudanças.
+- Utilize o GitHub como repositório remoto do projeto quando ele estiver configurado.
+- Explique conflitos, alterações importantes e possíveis riscos antes de resolvê-los.
+- Não apague histórico, force atualizações ou sobrescreva alterações remotas sem autorização explícita.
+- Não faça push, publique versões ou altere o repositório remoto sem autorização explícita.
+- Não inclua senhas, tokens, chaves de API, arquivos de mídia privados ou outros dados sensíveis no repositório.
+- Configure um arquivo .gitignore adequado para excluir dependências, arquivos temporários, segredos e dados locais.
+
+## 6. Desenvolvimento
+- Trabalhe por etapas pequenas e verificáveis.
+- Antes de mudanças grandes, analise os arquivos existentes e apresente um plano.
+- Reutilize os componentes existentes quando fizer sentido.
+- Não recrie arquivos ou funcionalidades sem necessidade.
+- Explique decisões técnicas em português do Brasil, de maneira clara e objetiva.
+- Explique a finalidade de novas dependências antes de adicioná-las.
+
+## 7. Segurança e confiabilidade
+- Não apague arquivos, dados ou funcionalidades sem autorização.
+- Não exponha senhas, tokens ou chaves de API.
+- Investigue a causa dos erros antes de tentar corrigi-los.
+- Não execute operações destrutivas sem autorização.
+- Não declare funcionalidades como concluídas sem verificar o resultado.
+
+## 8. Testes e documentação do projeto
+- Execute os testes e as verificações disponíveis após as alterações.
+- Informe o que foi realmente testado e o que ainda precisa ser verificado.
+- Mantenha instruções de instalação, configuração e execução atualizadas.
+- Registre decisões arquiteturais importantes quando necessário.

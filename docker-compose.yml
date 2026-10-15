@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16
+    container_name: atomix-db
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-atomix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-altere-esta-senha}
+      POSTGRES_DB: ${POSTGRES_DB:-atomix}
+    volumes:
+      - atomix_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    profiles: ["apps"]
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: atomix-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-atomix}:${POSTGRES_PASSWORD:-altere-esta-senha}@db:5432/${POSTGRES_DB:-atomix}
+      CORS_ORIGIN: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    profiles: ["apps"]
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: atomix-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - api
+
+volumes:
+  atomix_postgres_data:
