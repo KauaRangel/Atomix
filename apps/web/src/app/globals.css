@@ -12037,8 +12037,9 @@ button.media-card {
   text-underline-offset: 0.15em;
 }
 
-/* Cliente TV / Fire TV (?client=tv): foco do D-pad mais visível */
-html[data-client="tv"] :focus-visible {
+/* Cliente TV / Fire TV (?client=tv): D-pad e foco nos cards */
+html[data-client="tv"] :focus-visible,
+html[data-client="tv"] :focus {
   outline: 3px solid color-mix(in srgb, var(--atomix-accent) 85%, white);
   outline-offset: 3px;
 }
@@ -12046,4 +12047,42 @@ html[data-client="tv"] :focus-visible {
 html[data-client="tv"] .user-menu-item[href="/configuracoes"],
 html[data-client="tv"] a[href="/configuracoes"] {
   display: none !important;
+}
+
+/* Setas do mouse atrapalham o D-pad — esconde na TV */
+html[data-client="tv"] .shelf-arrow {
+  display: none !important;
+}
+
+/* Card com foco bem óbvio no controle remoto */
+html[data-client="tv"] .media-card-link:focus,
+html[data-client="tv"] .media-card-link:focus-visible {
+  outline: none;
+}
+
+html[data-client="tv"] .media-card-link:focus .media-card-image,
+html[data-client="tv"] .media-card-link:focus-visible .media-card-image,
+html[data-client="tv"] .collection-tile:focus .collection-tile-media,
+html[data-client="tv"] .collection-tile:focus-visible .collection-tile-media {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--atomix-accent) 90%, white),
+    0 12px 28px color-mix(in srgb, #000 45%, transparent);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+html[data-client="tv"] .media-card-image,
+html[data-client="tv"] .collection-tile-media {
+  transform-origin: center center;
+}
+
+/* Ações “continuar assistindo” dentro do card confundem o foco na TV */
+html[data-client="tv"] .continue-card-actions {
+  display: none !important;
+}
+
+/* Cursor some — é TV */
+html[data-client="tv"],
+html[data-client="tv"] * {
+  cursor: none !important;
 }

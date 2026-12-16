@@ -31,6 +31,9 @@ class MainActivity : ComponentActivity() {
 
         webView = findViewById(R.id.webView)
         webView.setBackgroundColor(Color.BLACK)
+        webView.isFocusable = true
+        webView.isFocusableInTouchMode = true
+        webView.requestFocus()
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
@@ -48,6 +51,9 @@ class MainActivity : ComponentActivity() {
         settings.useWideViewPort = true
         settings.builtInZoomControls = false
         settings.displayZoomControls = false
+        // D-pad: setas vão para a página (navegação espacial na web)
+        @Suppress("DEPRECATION")
+        settings.setSupportMultipleWindows(false)
 
         WebView.setWebContentsDebuggingEnabled(true)
 
@@ -57,6 +63,11 @@ class MainActivity : ComponentActivity() {
                 view: WebView?,
                 request: WebResourceRequest?,
             ): Boolean = false
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                view?.requestFocus(android.view.View.FOCUS_DOWN)
+            }
 
             override fun onReceivedError(
                 view: WebView?,
