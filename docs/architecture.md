@@ -3,7 +3,7 @@
 O Atomix separa a interface, a API e os dados. Qualquer cliente futuro (web, desktop, celular ou TV) deve usar a mesma API NestJS. Regras de negócio não ficam duplicadas no frontend.
 
 ```text
-[Clientes: web / desktop Windows (Tauri) / futuro mobile, TV]
+[Clientes: web / desktop Windows (Tauri) / TV Android·Fire TV]
                  |
                  v
          NestJS API (:3001)
@@ -18,6 +18,7 @@ O Atomix separa a interface, a API e os dados. Qualquer cliente futuro (web, des
 
 - **web (`apps/web`)**: interface Next.js. Não acessa o banco nem o TMDB diretamente.
 - **desktop (`apps/desktop`)**: cliente Windows (Tauri 2 + WebView2). Carrega a UI web e usa a mesma API; não empacota PostgreSQL/API nesta etapa.
+- **tv (`apps/tv`)**: cliente Android TV / Fire TV (Kotlin + WebView). Abre a web com `?client=tv`. **Sem Admin** na interface, mesmo com conta administrador. APK via GitHub Actions.
 - **api (`apps/api`)**: catálogo, hero, prateleiras, filtros e cache de mídia. Swagger em `/docs`.
 - **db**: PostgreSQL no Docker, reservado para usuários e biblioteca local.
 - **cache em disco**: até 5 trailers da hero e imagens de cards, em `apps/api/data` (ou `ATOMIX_DATA_DIR`). Não versionar.
@@ -49,4 +50,4 @@ Pré-requisitos, `npm run dev` e build do instalador estão em `apps/desktop/REA
 
 ## Fora do escopo nesta etapa
 
-Login Google, scanner completo da biblioteca, IMDb, download automático de arquivo `.mp4` do YouTube, empacotar API/banco no `.exe` e clientes mobile/TV.
+Login Google, scanner completo da biblioteca, IMDb, download automático de arquivo `.mp4` do YouTube, empacotar API/banco no `.exe` e cliente mobile phone nativo.

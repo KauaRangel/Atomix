@@ -12036,3 +12036,14 @@ button.media-card {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+
+/* Cliente TV / Fire TV (?client=tv): foco do D-pad mais visível */
+html[data-client="tv"] :focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--atomix-accent) 85%, white);
+  outline-offset: 3px;
+}
+
+html[data-client="tv"] .user-menu-item[href="/configuracoes"],
+html[data-client="tv"] a[href="/configuracoes"] {
+  display: none !important;
+}

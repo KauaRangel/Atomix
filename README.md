@@ -119,6 +119,16 @@ npm run dev
 
 Pré-requisitos (Rust, MSVC, WebView2) e build do instalador: `apps/desktop/README.md`.
 
+## Cliente TV (Android TV / Fire TV)
+
+App em `apps/tv` — WebView em modo `?client=tv`, **sem opção Admin**.
+
+1. Gere o APK em GitHub → **Actions** → **Atomix TV APK** (ou baixe o Release).
+2. Instale no Fire TV com o app **Downloader**.
+3. Informe `http://IP-DO-PC:3000`.
+
+Detalhes: `apps/tv/README.md`.
+
 Se a 3000 estiver ocupada pelo contêiner `atomix-web` e você quiser o `next dev` local, pare o contêiner antes:
 
 ```powershell

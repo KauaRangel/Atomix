@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#050a12"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="48dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="#E8EEF8"
+        android:textSize="42sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/setupHint"
+        android:layout_width="640dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/setup_hint"
+        android:textColor="#8496AD"
+        android:textSize="18sp" />
+
+    <EditText
+        android:id="@+id/serverUrlInput"
+        android:layout_width="640dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:background="#111B2C"
+        android:hint="@string/setup_url_hint"
+        android:imeOptions="actionDone"
+        android:inputType="textUri"
+        android:padding="18dp"
+        android:textColor="#E8EEF8"
+        android:textColorHint="#8496AD"
+        android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/openButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:minWidth="220dp"
+        android:text="@string/setup_open"
+        android:textSize="18sp" />
+</LinearLayout>

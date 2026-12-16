@@ -20,6 +20,7 @@ import { WatchPartyMenu } from "@/components/watch-party";
 import { apiFetch } from "@/lib/http";
 import { listLibraryNav } from "@/lib/libraries";
 import { mainNav, utilityNav } from "@/lib/nav";
+import { useIsTvClient } from "@/lib/use-client-mode";
 
 function isActivePath(pathname: string, href: string) {
   if (href === "/") {
@@ -96,6 +97,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const hidden = HIDDEN.some((route) => pathname.startsWith(route));
   const router = useRouter();
+  const isTv = useIsTvClient();
   const themeColors = useThemeNavColors();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -430,17 +432,19 @@ export function SiteHeader() {
           >
             Conta
           </Link>
-          <Link
-            href={utilityNav.settings.href}
-            className={
-              isActivePath(pathname, utilityNav.settings.href)
-                ? "nav-link is-active"
-                : "nav-link"
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            Configurações
-          </Link>
+          {!isTv ? (
+            <Link
+              href={utilityNav.settings.href}
+              className={
+                isActivePath(pathname, utilityNav.settings.href)
+                  ? "nav-link is-active"
+                  : "nav-link"
+              }
+              onClick={() => setMenuOpen(false)}
+            >
+              Configurações
+            </Link>
+          ) : null}
         </nav>
       ) : null}
     </header>

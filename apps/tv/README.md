@@ -1,0 +1,70 @@
+# Atomix TV (Android TV / Fire TV)
+
+Cliente de televisão do Atomix. É um app nativo (Kotlin) com WebView que abre a mesma interface web em **modo TV** (`?client=tv`).
+
+## O que este app faz
+
+- Abre o Atomix na TV (controle remoto / D-pad).
+- Pede o endereço do servidor na primeira vez (IP do PC na rede, porta **3000**).
+- **Não tem opção Admin** — mesmo com conta administrador, neste aparelho você só assiste.
+- Trocar perfil e sair da conta continuam disponíveis.
+
+O app **não** sobe API nem banco. O Atomix precisa estar no ar no computador (Docker ou dev).
+
+## Pré-requisitos no PC
+
+1. Atomix rodando: interface em `http://SEU_IP:3000` (acessível na rede local).
+2. Firewall do Windows liberando a porta 3000 (e a API, se não estiver só via proxy da web).
+3. Fire TV e PC na **mesma Wi‑Fi**.
+
+No `docker-compose` / `.env`, a web precisa escutar de forma que outros aparelhos alcancem o host (não só `127.0.0.1` no browser do PC). Em geral `http://IP-DO-PC:3000` na TV.
+
+## Build do APK (GitHub Actions)
+
+No repositório GitHub → **Actions** → workflow **Atomix TV APK** → *Run workflow*.
+
+O artefato `atomix-tv-debug.apk` fica disponível no resumo da execução. Baixe no celular/PC e envie para o Fire TV.
+
+Também é gerado um **Release** com tag `tv-…` quando o workflow roda na branch `main` (push em `apps/tv/**`).
+
+## Build local (opcional)
+
+Com Android Studio / SDK:
+
+```powershell
+cd apps\tv
+# Gere o wrapper uma vez, se ainda não existir gradlew:
+gradle wrapper
+.\gradlew.bat assembleDebug
+```
+
+APK: `apps/tv/app/build/outputs/apk/debug/app-debug.apk`
+
+## Instalar no Fire TV (passo a passo)
+
+### Jeito mais fácil — app Downloader
+
+1. No Fire TV, abra a loja e instale **Downloader** (by AFTVnews).
+2. Em **Configurações → Minha Fire TV → Opções do desenvolvedor**, ative **Apps de fontes desconhecidas** (e permita o Downloader, se pedir).
+3. No PC, copie o link direto do APK (Release no GitHub ou arquivo hospedado).
+4. No Downloader, digite o código/URL e baixe.
+5. Abra o APK instalado → **Atomix TV**.
+6. Informe `http://IP-DO-SEU-PC:3000` e confirme.
+
+### Pelo cabo / ADB (avançado)
+
+1. Ative **ADB** nas opções do desenvolvedor do Fire TV.
+2. No PC: `adb connect IP-DO-FIRE:5555`
+3. `adb install -r atomix-tv-debug.apk`
+
+## Controles
+
+| Controle | Ação |
+|---|---|
+| Voltar | Histórico da web; na home do app, volta ao endereço do servidor |
+| Menu / Info | Reabre a tela do endereço do servidor |
+
+## Segurança
+
+- O modo TV só esconde Admin na interface. A API no servidor continua exigindo login.
+- Não publique no GitHub arquivos `.env` com senhas.

@@ -14,10 +14,12 @@ import { utilityNav } from "@/lib/nav";
 import { clearSession } from "@/lib/auth-session";
 import { mediaSrc } from "@/lib/http";
 import { fetchProfile } from "@/lib/profile";
+import { useIsTvClient } from "@/lib/use-client-mode";
 
 export function UserMenu() {
   const router = useRouter();
   const pathname = usePathname();
+  const isTv = useIsTvClient();
   const [open, setOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,25 +91,30 @@ export function UserMenu() {
             <AccountIcon className="action-icon" />
             Conta
           </Link>
-          <Link
-            href={utilityNav.settings.href}
-            role="menuitem"
-            className="user-menu-item"
-            onClick={() => setOpen(false)}
-          >
-            <CrownIcon className="action-icon" />
-            Admin
-          </Link>
-          <button
-            type="button"
-            role="menuitem"
-            className="user-menu-item"
-            title="Em breve"
-            onClick={() => setOpen(false)}
-          >
-            <SettingsIcon className="action-icon" />
-            Configurações
-          </button>
+          {/* TV / Fire TV: sem Admin nem configurações de servidor — só assistir. */}
+          {!isTv ? (
+            <Link
+              href={utilityNav.settings.href}
+              role="menuitem"
+              className="user-menu-item"
+              onClick={() => setOpen(false)}
+            >
+              <CrownIcon className="action-icon" />
+              Admin
+            </Link>
+          ) : null}
+          {!isTv ? (
+            <button
+              type="button"
+              role="menuitem"
+              className="user-menu-item"
+              title="Em breve"
+              onClick={() => setOpen(false)}
+            >
+              <SettingsIcon className="action-icon" />
+              Configurações
+            </button>
+          ) : null}
           <Link
             href="/perfis"
             role="menuitem"

@@ -162,6 +162,7 @@ export function SettingsPanel() {
   const [playbackOpen, setPlaybackOpen] = useState(false);
   const [access, setAccess] = useState<"loading" | "admin" | "user" | "error">("loading");
   const [accessAttempt, setAccessAttempt] = useState(0);
+  const [tvClient, setTvClient] = useState(false);
   const settingsNavRef = useRef<HTMLElement>(null);
   const settingsNavPillRef = useRef<HTMLSpanElement>(null);
   const router = useRouter();
@@ -209,26 +210,37 @@ export function SettingsPanel() {
   }, [section]);
 
   useEffect(() => {
+    // Fire TV / Android TV: nunca trata como admin, mesmo com cargo no servidor.
     let cancelled = false;
-    void apiFetch("/auth/me")
-      .then(async (response) => {
-        const body = (await response.json().catch(() => null)) as {
-          account?: { role?: string };
-        } | null;
-        if (cancelled) {
-          return;
-        }
-        if (!response.ok) {
-          setAccess("error");
-          return;
-        }
-        setAccess(body?.account?.role === "admin" ? "admin" : "user");
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setAccess("error");
-        }
-      });
+    void import("@/lib/client-mode").then(({ isTvClient }) => {
+      if (cancelled) {
+        return;
+      }
+      if (isTvClient()) {
+        setTvClient(true);
+        setAccess("user");
+        return;
+      }
+      void apiFetch("/auth/me")
+        .then(async (response) => {
+          const body = (await response.json().catch(() => null)) as {
+            account?: { role?: string };
+          } | null;
+          if (cancelled) {
+            return;
+          }
+          if (!response.ok) {
+            setAccess("error");
+            return;
+          }
+          setAccess(body?.account?.role === "admin" ? "admin" : "user");
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setAccess("error");
+          }
+        });
+    });
     return () => {
       cancelled = true;
     };
@@ -317,15 +329,17 @@ export function SettingsPanel() {
     return (
       <div className="settings-layout">
         <section className="settings-card">
-          <h1>Configurações do servidor</h1>
+          <h1>{tvClient ? "Televisão" : "Configurações do servidor"}</h1>
           <p className="settings-status" role="status">
-            {access === "loading"
-              ? "Carregando permissões…"
-              : access === "error"
-                ? "Não foi possível confirmar o seu cargo."
-                : "Bibliotecas, prateleiras e páginas pertencem ao servidor. Só um administrador pode alterá-las."}
+            {tvClient
+              ? "Neste aparelho você só assiste. Administração do servidor fica no computador ou no celular."
+              : access === "loading"
+                ? "Carregando permissões…"
+                : access === "error"
+                  ? "Não foi possível confirmar o seu cargo."
+                  : "Bibliotecas, prateleiras e páginas pertencem ao servidor. Só um administrador pode alterá-las."}
           </p>
-          {access === "error" ? (
+          {!tvClient && access === "error" ? (
             <button
               type="button"
               className="button button-info"
@@ -338,7 +352,7 @@ export function SettingsPanel() {
             </button>
           ) : null}
         </section>
-        <ThemeSettings />
+        {!tvClient ? <ThemeSettings /> : null}
       </div>
     );
   }

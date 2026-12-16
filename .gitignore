@@ -18,6 +18,14 @@ apps/api/dist/
 # Tauri / desktop
 apps/desktop/src-tauri/target/
 
+# Android TV
+apps/tv/.gradle/
+apps/tv/build/
+apps/tv/app/build/
+apps/tv/local.properties
+apps/tv/.idea/
+apps/tv/*.iml
+
 # Logs
 *.log
 npm-debug.log*

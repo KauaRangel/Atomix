@@ -8,8 +8,10 @@ import { PlaybackRoot } from "@/components/playback-provider";
 import { PageAcrylicBackdrop } from "@/components/page-acrylic-backdrop";
 import { ThemeSync } from "@/components/theme-sync";
 import { WatchPartyProvider } from "@/components/watch-party";
+import { ClientModeSync } from "@/components/client-mode-sync";
 import { SiteHeader } from "@/components/site-header";
 import { ACRYLIC_BOOT_SCRIPT } from "@/lib/acrylic";
+import { CLIENT_MODE_BOOT_SCRIPT } from "@/lib/client-mode";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 import "./appearance-acrylic.css";
@@ -54,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="atomix-theme" strategy="beforeInteractive">
           {THEME_BOOT_SCRIPT}
         </Script>
+        <Script id="atomix-client" strategy="beforeInteractive">
+          {CLIENT_MODE_BOOT_SCRIPT}
+        </Script>
         <Script id="atomix-acrylic" strategy="beforeInteractive">
           {ACRYLIC_BOOT_SCRIPT}
         </Script>
@@ -66,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <ThemeSync />
           </Suspense>
+          <ClientModeSync />
           <Suspense fallback={null}>
             <AuthGate>
               <CardAppearanceProvider>
