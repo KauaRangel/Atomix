@@ -1,0 +1,2 @@
+ALTER TABLE "IptvEntry" ADD COLUMN IF NOT EXISTS "integrityDetail" JSONB;
+ALTER TABLE "IptvIntegrityRun" ADD COLUMN IF NOT EXISTS "details" JSONB;

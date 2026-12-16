@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { MoviesCatalog } from "@/components/movies-catalog";
-import { PageIntro } from "@/components/page-intro";
+import { AreaCatalog } from "@/components/area-catalog";
 
 export const metadata: Metadata = {
   title: "Filmes",
@@ -9,11 +8,7 @@ export const metadata: Metadata = {
 export default function FilmesPage() {
   return (
     <div className="page">
-      <PageIntro
-        title="Filmes"
-        description="Títulos populares e em cartaz vindos do TMDB. Os filtros atuam só sobre a lista já carregada."
-      />
-      <MoviesCatalog />
+      <AreaCatalog area="movies" heading="Filmes" />
     </div>
   );
 }

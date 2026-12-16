@@ -17,20 +17,16 @@ export function Filter({
     <button
       type="button"
       className={`filter-chip filter-${variant}${selected ? " is-selected" : ""}`}
-      aria-pressed={selected}
+      aria-pressed={onSelect ? selected : undefined}
+      aria-label={label}
       onClick={onSelect}
     >
       {imageUrl ? (
-        <span
-          className="filter-image"
-          style={{ backgroundImage: `url(${imageUrl})` }}
-        />
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="filter-image" src={imageUrl} alt="" />
       ) : (
-        <span className="filter-mark" aria-hidden="true">
-          {label.slice(0, 1)}
-        </span>
+        <span className="filter-mark" aria-hidden="true" />
       )}
-      <span>{label}</span>
     </button>
   );
 }

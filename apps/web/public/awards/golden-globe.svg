@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Globo de Ouro">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8e7a8"/>
+      <stop offset="50%" stop-color="#e2c56a"/>
+      <stop offset="100%" stop-color="#b8902f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1520"/>
+  <g fill="none" stroke="url(#g)" stroke-width="2.2">
+    <circle cx="32" cy="28" r="14"/>
+    <ellipse cx="32" cy="28" rx="7" ry="14"/>
+    <path d="M18 28h28M32 14c4 4.5 6 9 6 14s-2 9.5-6 14M32 14c-4 4.5-6 9-6 14s2 9.5 6 14"/>
+  </g>
+  <path fill="url(#g)" d="M27 43.5h10l2.5 4.2H24.5L27 43.5z"/>
+  <rect x="22" y="47.5" width="20" height="4.5" rx="1.2" fill="url(#g)"/>
+</svg>

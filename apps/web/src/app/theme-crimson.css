@@ -1,0 +1,19 @@
+/*
+  Tema Vermelho Atomix.
+  Só vale com html[data-theme="crimson"]. Mantém a base escura e troca o destaque azul por vermelho.
+*/
+
+[data-theme="crimson"] {
+  --atomix-accent: #e14848;
+  --atomix-accent-hover: #f06262;
+  --atomix-on-accent: #140808;
+  --atomix-danger: #b33a3a;
+  --atomix-danger-soft: #e8a0a0;
+}
+
+[data-theme="crimson"] body {
+  background:
+    radial-gradient(1200px 640px at 18% -10%, color-mix(in srgb, var(--atomix-accent) 16%, transparent), transparent 58%),
+    radial-gradient(900px 520px at 88% 8%, color-mix(in srgb, #6b1f28 40%, transparent), transparent 52%),
+    var(--atomix-bg);
+}

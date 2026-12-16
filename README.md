@@ -7,6 +7,7 @@ Aplicativo de streaming para organizar e reproduzir filmes e séries. Esta etapa
 | Serviço | Pasta | Porta | Função |
 |---|---|---|---|
 | Web | `apps/web` | 3000 | Interface Next.js |
+| Desktop | `apps/desktop` | — | Cliente Windows (Tauri; carrega a web) |
 | API | `apps/api` | 3001 | Regras de negócio (NestJS) |
 | Banco | Docker (`db`) | 5432 | PostgreSQL |
 
@@ -19,7 +20,7 @@ Detalhes em `docs/architecture.md`.
 
 - Node.js 24
 - npm
-- Docker Desktop (para o PostgreSQL)
+- Docker Desktop (para o site, a API e o PostgreSQL)
 - Git
 
 ## Configuração
@@ -47,11 +48,47 @@ npm install
 
 ## Como executar no dia a dia
 
-O banco fica no Docker. Frontend e backend rodam no Windows.
+Na raiz do repositório, um comando sobe o frontend, a API e o PostgreSQL:
 
 ```powershell
-# na raiz do repositório
 docker compose up -d
+```
+
+Na primeira vez, ou depois de mudar código que entra na imagem, reconstrua:
+
+```powershell
+docker compose up -d --build
+```
+
+- Interface: http://localhost:3000
+- API neste computador: http://127.0.0.1:3001
+- Swagger: http://127.0.0.1:3001/docs
+
+O PostgreSQL e a API escutam só em `127.0.0.1`. A interface na porta 3000 encaminha os pedidos e os WebSockets da API para o NestJS dentro da rede do Docker. Quem abre `http://localhost:3000`, ou um domínio apontando para essa porta, não chama a porta 3001 no navegador. O `npm run dev` em `apps/web` continua usando o `NEXT_PUBLIC_API_URL` do `.env`, em geral `http://localhost:3001`.
+
+Para ver os logs e parar:
+
+```powershell
+docker compose logs -f
+docker compose down
+```
+
+O PostgreSQL permanece no volume `atomix_postgres_data`. Contas, configurações e bibliotecas permanecem em `apps/api/data`. Não use `docker compose down -v`: a opção `-v` apaga o volume do banco.
+
+A API no Docker não vê letras de disco do Windows. A mídia entra pelos volumes `/media/library-1` e `/media/library-2`. No `.env` da raiz, `ATOMIX_MEDIA_HOST_1` deve apontar para a pasta real, com barras `/`:
+
+```text
+ATOMIX_MEDIA_HOST_1=LETRA:/SUBSTITUA/PELO/CAMINHO/REAL/DA/SUA/PASTA
+```
+
+O arquivo `apps/api/data/libraries.json` pode guardar caminhos do Windows. Eles funcionam quando a API roda no Windows. No Docker, cadastre a biblioteca com `/media/library-1` ou uma subpasta.
+
+## Desenvolvimento no Cursor
+
+Para editar com recarga automática, suba só o banco e deixe as portas `3000` e `3001` livres:
+
+```powershell
+docker compose up db -d
 
 # terminal 1
 cd apps\api
@@ -62,31 +99,39 @@ cd apps\web
 npm run dev
 ```
 
-- Interface: http://localhost:3000
-- API: http://localhost:3001
-- Swagger: http://localhost:3001/docs
-
-Se a porta 3000 já estiver em uso (por exemplo pelo Docker Desktop), suba o frontend em outra porta:
+Se o frontend e a API já estiverem em contêineres, pare esses dois antes:
 
 ```powershell
-cd apps\web
-npx next dev --port 3002
+docker compose stop web api
 ```
 
-Nesse caso, inclua a origem extra em `apps/api/.env`:
+A porta oficial do painel é **3000**. Não use 3010.
+
+## Cliente Windows (Tauri)
+
+Com a web e a API no ar:
+
+```powershell
+cd apps\desktop
+npm install
+npm run dev
+```
+
+Pré-requisitos (Rust, MSVC, WebView2) e build do instalador: `apps/desktop/README.md`.
+
+Se a 3000 estiver ocupada pelo contêiner `atomix-web` e você quiser o `next dev` local, pare o contêiner antes:
+
+```powershell
+docker compose stop web
+cd apps\web
+npm run dev
+```
+
+Só em caso excepcional use outra porta (ex.: 3002) e inclua a origem em `apps/api/.env`:
 
 `CORS_ORIGIN=http://localhost:3000,http://localhost:3002`
 
-Para parar o banco: `docker compose down`  
-O volume `atomix_postgres_data` guarda os dados. Não use `docker compose down -v` a menos que queira apagar o banco.
-
-## Execução completa em contêineres (opcional)
-
-```powershell
-docker compose --profile apps up --build
-```
-
-`docker compose up` **não** sobe web e API; eles usam o profile `apps`.
+Com a API no Windows, defina `ATOMIX_LIBRARY_ROOTS` em `apps/api/.env` com o caminho Windows real.
 
 ## Testes
 

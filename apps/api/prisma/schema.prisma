@@ -6,3 +6,324 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model AppSetting {
+  id        String   @id @default("default")
+  payload   Json
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  profiles     Profile[]
+}
+
+model Profile {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name      String
+  avatarUrl String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([accountId])
+}
+
+model MediaSegment {
+  id        String   @id
+  itemId    String
+  payload   Json
+  updatedAt DateTime @updatedAt
+
+  @@index([itemId])
+}
+
+model ActivityTask {
+  id        String   @id
+  status    String
+  payload   Json
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+/**
+ * Lista própria Atomix (kind=managed).
+ * Arquivo/URL M3U do usuário NÃO são cadastrados aqui — só alimentam importações temporárias.
+ * filePath, quando preenchido, aponta para o M3U derivado gerado a partir do banco.
+ */
+model IptvSource {
+  id             String             @id @default(uuid())
+  name           String
+  /** Sempre "managed" para listas administráveis. */
+  kind           String
+  url            String?
+  filePath       String?
+  enabled        Boolean            @default(true)
+  lastSyncAt     DateTime?
+  lastSyncStatus String?
+  lastError      String?
+  entryCount     Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  entries        IptvEntry[]
+  feeds          IptvFeed[]
+  integrityRuns  IptvIntegrityRun[]
+  importRuns     IptvImportRun[]
+}
+
+/**
+ * Fonte M3U nomeada dentro de uma lista própria.
+ * Várias fontes alimentam a mesma lista; streams diferentes do mesmo filme viram
+ * entradas distintas unificadas no catálogo pelo tmdbId.
+ */
+model IptvFeed {
+  id               String          @id @default(uuid())
+  sourceId         String
+  source           IptvSource      @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  name             String
+  originKind       String
+  /** URL original (apenas para atualização de fontes url); nunca é a lista permanente. */
+  originUrl        String?
+  originLabel      String?
+  enabled          Boolean         @default(true)
+  lastImportAt     DateTime?
+  lastImportStatus String?
+  lastError        String?
+  entryCount       Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  entries          IptvEntry[]
+  importRuns       IptvImportRun[]
+
+  @@index([sourceId])
+  @@index([enabled])
+}
+
+model IptvEntry {
+  id                 String     @id @default(uuid())
+  sourceId           String
+  source             IptvSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  feedId             String?
+  feed               IptvFeed?  @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  contentType        String
+  name               String
+  groupTitle         String?
+  tvgId              String?
+  logoUrl            String?
+  streamUrl          String
+  season             Int?
+  episode            Int?
+  year               Int?
+  tmdbId             Int?
+  /**
+   * null = identificado ou ainda não tentou (ver tmdbId);
+   * miss / conflict / ambiguous / low_confidence = precisa revisão.
+   */
+  identifyStatus     String?
+  /** external_id | poster_exact | poster_title | name_year | name | manual */
+  identifyMethod     String?
+  /** high | medium | low */
+  identifyConfidence String?
+  catalogKey         String
+  available          Boolean    @default(true)
+  /** Oculto do catálogo/player; permanece no banco. */
+  hidden             Boolean    @default(false)
+  /** unavailable = auto por varredura; manual = decisão do usuário. */
+  hiddenReason       String?
+  importRunId        String?
+  rawAttrs           Json?
+  integrityStatus    String?
+  integrityHttpCode  Int?
+  integrityReason    String?
+  integrityDetail    Json?
+  integrityCheckedAt DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@unique([sourceId, catalogKey])
+  @@index([sourceId])
+  @@index([feedId])
+  @@index([contentType, available])
+  @@index([tmdbId])
+  @@index([catalogKey])
+  @@index([identifyStatus])
+  @@index([identifyMethod])
+  @@index([integrityStatus])
+  @@index([hidden])
+  @@index([importRunId])
+}
+
+/** Histórico de importações pontuais (URL/arquivo → lista própria). */
+model IptvImportRun {
+  id              String     @id @default(uuid())
+  sourceId        String
+  source          IptvSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  feedId          String?
+  feed            IptvFeed?  @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  feedName        String?
+  activityId      String?
+  status          String
+  originKind      String
+  originLabel     String?
+  totalFound      Int        @default(0)
+  approved        Int        @default(0)
+  rejected        Int        @default(0)
+  problems        Int        @default(0)
+  unavailable     Int        @default(0)
+  unverifiable    Int        @default(0)
+  pendingIdentify Int        @default(0)
+  identified      Int        @default(0)
+  byPoster        Int        @default(0)
+  byNameYear      Int        @default(0)
+  byName          Int        @default(0)
+  ambiguous       Int        @default(0)
+  details         Json?
+  error           String?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([sourceId])
+  @@index([feedId])
+  @@index([status])
+}
+
+/**
+ * Addon Stremio hospedado (manifest HTTP/HTTPS).
+ * Streams são resolvidos sob demanda — não indexamos entradas como IptvEntry.
+ */
+model StremioAddon {
+  id            String    @id @default(uuid())
+  manifestUrl   String
+  transportUrl  String
+  name          String
+  description   String    @default("")
+  version       String?
+  logo          String?
+  types         Json
+  resources     Json
+  idPrefixes    Json?
+  catalogs      Json?
+  behaviorHints Json?
+  config        Json?
+  enabled       Boolean   @default(true)
+  lastCheckedAt DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([transportUrl])
+  @@index([enabled])
+}
+
+/**
+ * Conexão do servidor/perfil com uma fonte externa de listas
+ * (Trakt, MDBList, AniList…). Tokens ficam cifrados no backend.
+ */
+model ListProviderConnection {
+  id                String    @id @default(uuid())
+  provider          String
+  /** Conta Atomix dona da conexão; null = credencial de instalação. */
+  accountId         String?
+  profileId         String?
+  status            String    @default("disconnected")
+  displayName       String?
+  externalUserId    String?
+  /** JSON cifrado: access/refresh tokens, api key por usuário, etc. */
+  credentialsEnc    String?
+  scopes            String?
+  connectedAt       DateTime?
+  lastError         String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  importedLists     ImportedList[]
+
+  @@unique([provider, accountId, profileId])
+  @@index([provider])
+  @@index([accountId])
+}
+
+/**
+ * Lista importada de uma fonte externa, ligada a uma prateleira Atomix (shelfId no AppState).
+ * Sync atualiza o snapshot; configurações de exibição ficam no ShelfConfig.
+ */
+model ImportedList {
+  id               String                  @id @default(uuid())
+  connectionId     String?
+  connection       ListProviderConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  provider         String
+  externalId       String
+  listUrl          String?
+  originalName     String
+  originalDescription String?
+  creatorName      String?
+  contentKind      String?
+  shelfId          String
+  syncMode         String                  @default("manual")
+  syncPaused       Boolean                 @default(false)
+  lastSyncedAt     DateTime?
+  lastSyncStatus   String?
+  lastError        String?
+  itemCount        Int?
+  importedAt       DateTime                @default(now())
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  snapshots        ImportedListSnapshot[]
+
+  @@unique([provider, externalId, shelfId])
+  @@index([shelfId])
+  @@index([provider])
+  @@index([connectionId])
+}
+
+/** Snapshot de IDs da lista (para diff de sync e uso offline se a fonte cair). */
+model ImportedListSnapshot {
+  id             String       @id @default(uuid())
+  importedListId String
+  importedList   ImportedList @relation(fields: [importedListId], references: [id], onDelete: Cascade)
+  contentHash    String
+  itemCount      Int          @default(0)
+  /** Array JSON de títulos normalizados (tmdbId, tipo, rank…). */
+  items          Json
+  fetchedAt      DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+
+  @@index([importedListId, fetchedAt])
+}
+
+/** Histórico de verificações de integridade de listas M3U. */
+model IptvIntegrityRun {
+  id           String     @id @default(uuid())
+  sourceId     String
+  source       IptvSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  activityId   String?
+  status       String
+  total        Int        @default(0)
+  processed    Int        @default(0)
+  ok           Int        @default(0)
+  invalid      Int        @default(0)
+  temporary    Int        @default(0)
+  auth         Int        @default(0)
+  incompatible Int        @default(0)
+  unchecked    Int        @default(0)
+  removed      Int        @default(0)
+  details      Json?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  durationMs   Int?
+  error        String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([sourceId])
+  @@index([status])
+}

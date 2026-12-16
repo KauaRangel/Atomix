@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Independent Spirit">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ddd6fe"/>
+      <stop offset="100%" stop-color="#8b7cf0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1520"/>
+  <path fill="url(#g)" d="M32 10l5.4 12.4H51l-10.2 8.2 3.8 13.2L32 36.8 19.4 43.8l3.8-13.2L13 22.4h13.6z"/>
+</svg>

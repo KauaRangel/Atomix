@@ -1,4 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Public } from '../auth/public.decorator.js';
 import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { HealthService } from './health.service.js';
 
@@ -10,6 +11,7 @@ class HealthResponseDto {
   database!: 'up';
 }
 
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

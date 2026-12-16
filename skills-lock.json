@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "skills": {
+    "best-practices": {
+      "source": "mobbin/skills",
+      "sourceType": "github",
+      "skillPath": "skills/best-practices/SKILL.md",
+      "computedHash": "3cda8c73f230e34b95423ab0bbc2392f44efd6625fdceb87f24138ed75c7dd6e",
+      "installMode": "copy"
+    },
+    "frontend-ui-engineering": {
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "computedHash": "1bea3daa371bfb466445f5a33ee063f2aadf27469b2308a340e803398bcb4251",
+      "installMode": "copy"
+    },
+    "hugeicons": {
+      "source": "hugeicons/hugeicons",
+      "sourceType": "github",
+      "skillPath": "skills/hugeicons/SKILL.md",
+      "computedHash": "b029d0440180f3435eeb161ca82ac1100e42ea1ec1e4515bb7837d9207618f1a",
+      "installMode": "copy"
+    },
+    "plain-writing": {
+      "source": "mobbin/skills",
+      "sourceType": "github",
+      "skillPath": "skills/plain-writing/SKILL.md",
+      "computedHash": "23c3b8f8dec30adb5166a8fed58dd1f7fa707644be7030e69a3876cfeb075b5a",
+      "installMode": "copy"
+    },
+    "redesign-screen": {
+      "source": "mobbin/skills",
+      "sourceType": "github",
+      "skillPath": "skills/redesign-screen/SKILL.md",
+      "computedHash": "30ceee22bf6b2ebd7505181136fc1e24b003706ced2797c4997cb3fdd5d17a66",
+      "installMode": "copy"
+    },
+    "search": {
+      "source": "mobbin/skills",
+      "sourceType": "github",
+      "skillPath": "skills/search/SKILL.md",
+      "computedHash": "95c04f0c05f75cb6d06045254df0ff11a69c7d766799a27ba89a2d6b8fb5de10",
+      "installMode": "copy"
+    },
+    "superdesign": {
+      "source": "superdesigndev/superdesign-skill",
+      "sourceType": "github",
+      "skillPath": "skills/superdesign/SKILL.md",
+      "computedHash": "1bbfd4289a83e3d866f39ce3e76b852db1ea57fa953f23e8e904cdfd1164d4d5",
+      "installMode": "copy"
+    }
+  }
+}

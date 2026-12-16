@@ -1,0 +1,3 @@
+# Mantém o target dentro do projeto (mais previsível no Windows).
+[build]
+target-dir = "target"

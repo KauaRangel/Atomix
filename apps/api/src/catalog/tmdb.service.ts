@@ -29,24 +29,84 @@ export class TmdbService {
     return this.getJson('/movie/now_playing', { page: String(page) });
   }
 
-  async searchMovies(query: string, page: number) {
-    return this.getJson('/search/movie', { query, page: String(page) });
+  async searchMovies(query: string, page: number, year?: number | null) {
+    return this.getJson('/search/movie', searchParams(query, page, year, 'year'));
   }
 
   async getMovie(id: number) {
-    return this.getJson(`/movie/${id}`, {});
+    return this.getJson(
+      `/movie/${id}`,
+      {
+        append_to_response: 'release_dates,images,credits,videos,watch/providers,external_ids',
+        include_image_language: 'pt,pt-BR,en,null',
+        include_video_language: 'pt-BR,pt,en,null',
+      },
+      6 * 60 * 60 * 1000,
+    );
   }
 
   async getTvPopular(page: number) {
     return this.getJson('/tv/popular', { page: String(page) });
   }
 
-  async searchTv(query: string, page: number) {
-    return this.getJson('/search/tv', { query, page: String(page) });
+  async searchTv(query: string, page: number, year?: number | null) {
+    return this.getJson('/search/tv', searchParams(query, page, year, 'first_air_date_year'));
+  }
+
+  async findByImdb(imdbId: string) {
+    return this.getJson(`/find/${imdbId}`, { external_source: 'imdb_id' });
+  }
+
+  async getTvSeason(id: number, season: number) {
+    return this.getJson(`/tv/${id}/season/${season}`, {});
+  }
+
+  async getTvAggregateCredits(id: number) {
+    return this.getJson(`/tv/${id}/aggregate_credits`, {}, 6 * 60 * 60 * 1000);
+  }
+
+  async getTvSummary(id: number) {
+    return this.getJson(`/tv/${id}`, {}, 12 * 60 * 60 * 1000);
   }
 
   async getTv(id: number) {
-    return this.getJson(`/tv/${id}`, {});
+    return this.getJson(
+      `/tv/${id}`,
+      {
+        append_to_response: 'content_ratings,images,credits,videos,watch/providers,external_ids',
+        include_image_language: 'pt,pt-BR,en,null',
+        include_video_language: 'pt-BR,pt,en,null',
+      },
+      6 * 60 * 60 * 1000,
+    );
+  }
+
+  async getMovieImages(id: number) {
+    return this.getJson(`/movie/${id}/images`, {
+      include_image_language: 'pt,pt-BR,en,null',
+    });
+  }
+
+  async getMovieAlternativeTitles(id: number) {
+    return this.getJson(`/movie/${id}/alternative_titles`, {}, 6 * 60 * 60 * 1000);
+  }
+
+  async getTvImages(id: number) {
+    return this.getJson(`/tv/${id}/images`, {
+      include_image_language: 'pt,pt-BR,en,null',
+    });
+  }
+
+  async getTvSeasonImages(id: number, season: number) {
+    return this.getJson(`/tv/${id}/season/${season}/images`, {
+      include_image_language: 'pt,pt-BR,en,null',
+    });
+  }
+
+  async getTvEpisodeImages(id: number, season: number, episode: number) {
+    return this.getJson(`/tv/${id}/season/${season}/episode/${episode}/images`, {
+      include_image_language: 'pt,pt-BR,en,null',
+    });
   }
 
   async discoverAnime(page: number) {
@@ -72,6 +132,90 @@ export class TmdbService {
       {},
       this.configTtlMs,
     ) as Promise<Record<string, unknown>>;
+  }
+
+  async getMovieVideos(id: number) {
+    return this.getJson(
+      `/movie/${id}/videos`,
+      { include_video_language: 'pt-BR,pt,en,null' },
+      this.configTtlMs,
+    );
+  }
+
+  async getTvVideos(id: number) {
+    return this.getJson(
+      `/tv/${id}/videos`,
+      { include_video_language: 'pt-BR,pt,en,null' },
+      this.configTtlMs,
+    );
+  }
+
+  async getTvSimilar(id: number) {
+    return this.getJson(`/tv/${id}/similar`, { page: '1' });
+  }
+
+  async getTvRecommendations(id: number) {
+    return this.getJson(`/tv/${id}/recommendations`, { page: '1' });
+  }
+
+  async getMovieSimilar(id: number) {
+    return this.getJson(`/movie/${id}/similar`, { page: '1' });
+  }
+
+  async getMovieRecommendations(id: number) {
+    return this.getJson(`/movie/${id}/recommendations`, { page: '1' });
+  }
+
+  async discoverMovies(params: Record<string, string>) {
+    return this.getJson('/discover/movie', params);
+  }
+
+  async discoverTv(params: Record<string, string>) {
+    return this.getJson('/discover/tv', params);
+  }
+
+  async searchPeople(query: string) {
+    return this.getJson('/search/person', { query, page: '1' });
+  }
+
+  async searchCollections(query: string) {
+    return this.getJson('/search/collection', { query, page: '1' });
+  }
+
+  async searchCompanies(query: string) {
+    return this.getJson('/search/company', { query, page: '1' });
+  }
+
+  async getCompany(id: number) {
+    return this.getJson(`/company/${id}`, {});
+  }
+
+  async getCollection(id: number) {
+    return this.getJson(`/collection/${id}`, {});
+  }
+
+  async getPerson(id: number) {
+    return this.getJson(`/person/${id}`, {});
+  }
+
+  async getPersonMovieCredits(id: number) {
+    return this.getJson(`/person/${id}/movie_credits`, {});
+  }
+
+  async getPersonTvCredits(id: number) {
+    return this.getJson(`/person/${id}/tv_credits`, {});
+  }
+
+  async getWatchProviders(type: 'movie' | 'tv', region: string) {
+    return this.getJson(`/watch/providers/${type}`, { watch_region: region });
+  }
+
+  async getLanguages() {
+    return this.getJson('/configuration/languages', {}, this.configTtlMs);
+  }
+
+  isConfigured() {
+    return Boolean(this.configService.get<string>('TMDB_API_KEY')?.trim());
   }
 
   private getApiKey(): string {
@@ -120,6 +264,7 @@ export class TmdbService {
     try {
       response = await fetch(url, {
         headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(12_000),
       });
     } catch (error) {
       this.logger.error(`Falha de conexão com o TMDB em ${path}`);
@@ -181,4 +326,17 @@ export class TmdbService {
       });
     }
   }
+}
+
+function searchParams(
+  query: string,
+  page: number,
+  year: number | null | undefined,
+  yearKey: 'year' | 'first_air_date_year',
+): Record<string, string> {
+  const params: Record<string, string> = { query, page: String(page) };
+  if (year != null && year >= 1888 && year <= 2100) {
+    params[yearKey] = String(year);
+  }
+  return params;
 }

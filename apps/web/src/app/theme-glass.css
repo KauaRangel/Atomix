@@ -1,0 +1,299 @@
+/*
+  Tema Glassmorphism / Liquid Glass.
+  Só vale com html[data-theme="glass"]. O tema padrão não usa este arquivo.
+  O vidro é branco translúcido, como pede o guia. O azul do Atomix permanece
+  nos botões principais para a marca continuar reconhecível.
+*/
+
+[data-theme="glass"] {
+  --atomix-bg: #100d0a;
+  --atomix-bg-raised: #1c1510;
+  --atomix-surface: #241910;
+  --atomix-line: rgba(255, 255, 255, 0.12);
+  --atomix-text: rgba(255, 248, 240, 0.95);
+  --atomix-muted: rgba(255, 235, 210, 0.68);
+  --atomix-radius: 20px;
+  --atomix-radius-sm: 16px;
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-fill-hover: rgba(255, 255, 255, 0.13);
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --glass-line-strong: rgba(255, 255, 255, 0.22);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-specular: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="glass"] body {
+  background: #100d0a;
+}
+
+[data-theme="glass"] .app-shell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.theme-scene {
+  display: none;
+}
+
+[data-theme="glass"] .theme-scene {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #100d0a;
+}
+
+.theme-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+  animation: theme-blob-float 10s ease-in-out infinite;
+}
+
+.theme-blob-1 {
+  width: min(650px, 80vw);
+  height: min(650px, 80vw);
+  background: #f59e0b;
+  top: -180px;
+  left: -180px;
+}
+
+.theme-blob-2 {
+  width: min(450px, 60vw);
+  height: min(450px, 60vw);
+  background: #c2410c;
+  right: -120px;
+  bottom: -120px;
+  animation-delay: -4s;
+}
+
+.theme-blob-3 {
+  width: min(350px, 48vw);
+  height: min(350px, 48vw);
+  background: #78350f;
+  top: 42%;
+  left: 42%;
+  animation-delay: -7s;
+}
+
+@keyframes theme-blob-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(40px, -40px) scale(1.06);
+  }
+  66% {
+    transform: translate(-25px, 25px) scale(0.95);
+  }
+}
+
+[data-theme="glass"] :is(
+  .user-menu-panel,
+  .genre-menu-panel,
+  .popup-select-menu,
+  .popup-select-trigger,
+  .settings-nav,
+  .settings-card,
+  .settings-shelf,
+  .activity-settings,
+  .activity-actions,
+  .activity-file,
+  .activity-row,
+  .library-stat,
+  .library-card,
+  .technical-modal-card,
+  .media-context-menu,
+  .notice-panel,
+  .shelf-wizard-panel,
+  .shelf-wizard-preview,
+  .collection-editor-panel,
+  .media-panel,
+  .placeholder-panel,
+  .folder-path-panel,
+  .calendar-dialog
+) {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+[data-theme="glass"] .search-form.is-open {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+[data-theme="glass"] .site-header {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+[data-theme="glass"] :is(.user-menu-panel, .genre-menu-panel, .popup-select-menu, .media-context-menu) {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  backdrop-filter: blur(28px) saturate(200%);
+}
+
+[data-theme="glass"] :is(.user-menu-item, .genre-menu-option, .popup-select-option):hover,
+[data-theme="glass"] :is(.user-menu-item, .genre-menu-option, .popup-select-option):focus-visible,
+[data-theme="glass"] .media-context-menu button:hover,
+[data-theme="glass"] .media-context-menu button:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="glass"] .nav-link {
+  border-radius: 999px;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+[data-theme="glass"] .nav-link.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: var(--glass-specular);
+}
+
+[data-theme="glass"] .atomix-gooey-nav {
+  --gn-ink: var(--atomix-text);
+  --gn-muted: var(--atomix-muted);
+}
+
+[data-theme="glass"] .settings-nav {
+  background: color-mix(in srgb, var(--atomix-bg-raised) 78%, transparent);
+  border-color: color-mix(in srgb, var(--atomix-line) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+[data-theme="glass"] .settings-nav-item {
+  border: 0;
+  border-radius: 999px;
+}
+
+[data-theme="glass"] .settings-nav-item.is-active {
+  background: color-mix(in srgb, var(--atomix-text) 10%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atomix-text) 8%, transparent);
+  color: var(--atomix-text);
+}
+
+[data-theme="glass"] .settings-nav-item.is-active svg {
+  color: var(--atomix-accent);
+}
+
+[data-theme="glass"] :is(.button-info, .button-secondary, .search-toggle) {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  box-shadow: var(--glass-specular);
+  color: var(--atomix-text);
+}
+
+[data-theme="glass"] :is(.button-info, .button-secondary, .search-toggle, .theme-option):hover {
+  background: var(--glass-fill-hover);
+  border-color: var(--glass-line-strong);
+}
+
+[data-theme="glass"] :is(.button-info, .button-secondary, .theme-option):active {
+  transform: translateY(1px) scale(0.97);
+}
+
+[data-theme="glass"] .button-play,
+[data-theme="glass"] .button-primary {
+  border-radius: 999px;
+}
+
+[data-theme="glass"] :is(.settings-card, .settings-shelf, .search-form) :is(input, select) {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  color: var(--atomix-text);
+}
+
+[data-theme="glass"] :is(.settings-card, .settings-shelf) textarea {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  color: var(--atomix-text);
+}
+
+[data-theme="glass"] :is(.settings-card, .settings-shelf, .search-form, .activity-board) :is(input, select, textarea):focus-visible {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06), var(--glass-specular);
+}
+
+[data-theme="glass"] :is(button, input, select):disabled {
+  opacity: 0.45;
+  transform: none;
+}
+
+[data-theme="glass"] .media-card-image {
+  border-radius: 16px;
+  box-shadow: var(--glass-specular), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="glass"] .skeleton {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.06) 20%,
+    rgba(255, 255, 255, 0.14) 42%,
+    rgba(255, 255, 255, 0.06) 64%
+  );
+  background-size: 220% 100%;
+}
+
+[data-theme="glass"] .watch-root {
+  background: #07090d;
+  color: #f5f7fb;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  [data-theme="glass"] :is(
+    .site-header,
+    .user-menu-panel,
+    .settings-card,
+    .technical-modal-card,
+    .media-context-menu
+  ) {
+    background: rgba(20, 16, 12, 0.92);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="glass"] :is(
+    .site-header,
+    .user-menu-panel,
+    .genre-menu-panel,
+    .popup-select-menu,
+    .settings-card,
+    .settings-shelf,
+    .technical-modal-card,
+    .media-context-menu,
+    .activity-settings,
+    .activity-row
+  ) {
+    background: rgba(20, 16, 12, 0.94);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-blob {
+    animation: none;
+  }
+
+  [data-theme="glass"] :is(.button-info, .button-secondary, .theme-option):active {
+    transform: none;
+  }
+}

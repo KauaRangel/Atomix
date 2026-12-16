@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Palma de Ouro">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6e2a2"/>
+      <stop offset="100%" stop-color="#b8902f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1520"/>
+  <g fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 52V14"/>
+    <path d="M32 20c-8 2-12 8-12 8M32 24c8 2 12 8 12 8"/>
+    <path d="M32 30c-10 2-14 8-14 8M32 34c10 2 14 8 14 8"/>
+    <path d="M32 40c-8 2-11 6-11 6M32 43c8 2 11 6 11 6"/>
+  </g>
+  <circle cx="32" cy="12.5" r="2.4" fill="url(#g)"/>
+</svg>

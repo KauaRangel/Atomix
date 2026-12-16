@@ -1,0 +1,1191 @@
+.discover-page {
+  display: grid;
+  gap: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.discover-page--embedded {
+  padding-bottom: 1rem;
+  gap: 1.15rem;
+}
+
+@media (max-width: 720px) {
+  .discover-page {
+    gap: 1.1rem;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px) + 1.25rem);
+  }
+
+  .discover-control-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .discover-control-group--sort {
+    margin-left: 0;
+  }
+
+  .discover-control-buttons {
+    gap: 0.35rem;
+  }
+
+  .discover-control-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 2.4rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .discover-source-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.15rem;
+  }
+
+  .discover-source-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .discover-source-chip {
+    flex: 0 0 auto;
+  }
+
+  .discover-grid,
+  .discover-skeleton-grid {
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
+
+  .discover-list-card,
+  .discover-skeleton-card {
+    max-width: none;
+    width: 100%;
+  }
+
+  .discover-list-dialog {
+    width: calc(100vw - 0.75rem);
+    max-height: calc(100vh - 0.75rem);
+    max-height: calc(100dvh - 0.75rem);
+    padding: 0.85rem 0.75rem 0.9rem;
+    border-radius: 1rem;
+  }
+
+  .discover-list-dialog-head {
+    gap: 0.65rem;
+  }
+
+  .discover-list-dialog-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .discover-list-view-toggle {
+    flex: 1 1 auto;
+  }
+
+  .discover-list-view-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .discover-list-poster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .discover-pagination {
+    gap: 0.75rem;
+    position: sticky;
+    bottom: 0.35rem;
+    padding: 0.55rem 0.4rem;
+    border-radius: 0.85rem;
+    background: color-mix(in srgb, var(--atomix-bg) 88%, transparent);
+  }
+}
+
+.discover-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  color: var(--atomix-muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.discover-back:hover,
+.discover-back:focus-visible {
+  color: var(--atomix-text);
+}
+
+.discover-toolbar {
+  display: grid;
+  gap: 1rem;
+}
+
+.discover-search-panel {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--atomix-line);
+  background: var(--atomix-bg-raised, var(--atomix-surface));
+}
+
+.discover-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.discover-search-field__icon {
+  position: absolute;
+  left: 0.85rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--atomix-muted);
+  pointer-events: none;
+}
+
+.discover-search-field input {
+  width: 100%;
+  min-height: 2.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--atomix-line);
+  background: color-mix(in srgb, var(--atomix-surface) 88%, #000);
+  color: var(--atomix-text);
+  padding: 0.65rem 0.95rem 0.65rem 2.55rem;
+  font: inherit;
+}
+
+.discover-search-field input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--atomix-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.discover-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.discover-source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.05rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--atomix-line);
+  background: color-mix(in srgb, var(--atomix-surface) 80%, transparent);
+  color: var(--atomix-text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.discover-source-chip.is-selected {
+  border-color: color-mix(in srgb, var(--atomix-text) 42%, var(--atomix-line));
+  background: color-mix(in srgb, var(--atomix-text) 8%, var(--atomix-surface));
+}
+
+.discover-source-chip.is-soon,
+.discover-source-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.discover-source-chip__mark {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+  color: var(--atomix-muted);
+}
+
+.discover-source-chip.is-selected .discover-source-chip__mark {
+  color: var(--atomix-text);
+}
+
+.discover-source-chip__soon {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--atomix-muted);
+}
+
+.discover-source-chip .discover-list-source-badge__icon,
+.discover-source-chip .discover-list-source-badge__letter {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.discover-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.discover-control-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.discover-control-group--sort {
+  margin-left: auto;
+}
+
+.discover-control-label {
+  margin: 0;
+  color: var(--atomix-muted);
+  font-size: 0.78rem;
+}
+
+.discover-control-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.discover-control-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--atomix-surface) 88%, transparent);
+  color: var(--atomix-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.discover-control-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.discover-control-btn:hover,
+.discover-control-btn:focus-visible {
+  color: var(--atomix-text);
+  outline: none;
+}
+
+.discover-control-btn.is-selected {
+  border-color: color-mix(in srgb, var(--atomix-text) 55%, transparent);
+  background: color-mix(in srgb, var(--atomix-text) 8%, var(--atomix-surface));
+  color: var(--atomix-text);
+}
+
+.discover-section {
+  display: grid;
+  gap: 0.9rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.discover-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.4rem;
+  padding: 0.35rem 0 0.2rem;
+}
+
+.discover-pagination-btn {
+  border: 0;
+  background: transparent;
+  color: var(--atomix-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.35rem 0.2rem;
+}
+
+.discover-pagination-btn:hover:not(:disabled),
+.discover-pagination-btn:focus-visible:not(:disabled) {
+  color: var(--atomix-accent-hover, var(--atomix-accent));
+  outline: none;
+}
+
+.discover-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.discover-pagination-status {
+  margin: 0;
+  color: var(--atomix-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.discover-grid {
+  display: grid;
+  /* Mobile: 1 coluna (override no media query). Desktop: no máx. 5. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 1.15rem;
+  width: 100%;
+}
+
+@media (min-width: 700px) {
+  .discover-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+@media (min-width: 980px) {
+  .discover-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .discover-grid {
+    /* 5 fileiras × 5 cards = página cheia com mais respiro. */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+}
+
+/* Card vertical: capas full-bleed no topo, corpo com padding */
+.discover-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  min-height: 27rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--atomix-line);
+  background: var(--atomix-surface);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.discover-list-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--atomix-accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.discover-list-card:hover,
+.discover-list-card:focus-within {
+  border-color: color-mix(in srgb, var(--atomix-accent) 45%, var(--atomix-line));
+  transform: translateY(-2px);
+}
+
+.discover-list-hero {
+  position: relative;
+  border-radius: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--atomix-bg-raised, #121212);
+}
+
+/* Capas full-bleed: colam no topo e nas laterais do card */
+.discover-list-mosaic--fan {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  min-height: 8.5rem;
+  background: var(--atomix-bg-raised, #121212);
+}
+
+.discover-list-mosaic--fan[data-count="empty"] {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--atomix-accent) 18%, transparent),
+      transparent 58%
+    ),
+    var(--atomix-bg-raised, #121212);
+}
+
+.discover-list-mosaic--fan .discover-list-mosaic__tile {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 0;
+  box-shadow: -8px 0 16px color-mix(in srgb, #000 55%, transparent);
+  background: var(--atomix-bg-raised, #121212);
+}
+
+/* Leque preenchendo 100% da largura (última capa cola na borda direita). */
+.discover-list-mosaic--fan[data-count="5"] .discover-list-mosaic__tile:nth-child(1) {
+  left: 0;
+  z-index: 1;
+  width: 28%;
+}
+
+.discover-list-mosaic--fan[data-count="5"] .discover-list-mosaic__tile:nth-child(2) {
+  left: 12%;
+  z-index: 2;
+  width: 30%;
+}
+
+.discover-list-mosaic--fan[data-count="5"] .discover-list-mosaic__tile:nth-child(3) {
+  left: 26%;
+  z-index: 3;
+  width: 32%;
+}
+
+.discover-list-mosaic--fan[data-count="5"] .discover-list-mosaic__tile:nth-child(4) {
+  left: 42%;
+  z-index: 4;
+  width: 34%;
+}
+
+.discover-list-mosaic--fan[data-count="5"] .discover-list-mosaic__tile:nth-child(5) {
+  left: 58%;
+  right: 0;
+  z-index: 5;
+  width: auto;
+}
+
+.discover-list-mosaic--fan[data-count="4"] .discover-list-mosaic__tile:nth-child(1) {
+  left: 0;
+  z-index: 1;
+  width: 34%;
+}
+
+.discover-list-mosaic--fan[data-count="4"] .discover-list-mosaic__tile:nth-child(2) {
+  left: 18%;
+  z-index: 2;
+  width: 36%;
+}
+
+.discover-list-mosaic--fan[data-count="4"] .discover-list-mosaic__tile:nth-child(3) {
+  left: 38%;
+  z-index: 3;
+  width: 38%;
+}
+
+.discover-list-mosaic--fan[data-count="4"] .discover-list-mosaic__tile:nth-child(4) {
+  left: 58%;
+  right: 0;
+  z-index: 4;
+  width: auto;
+}
+
+.discover-list-mosaic--fan[data-count="3"] .discover-list-mosaic__tile:nth-child(1) {
+  left: 0;
+  z-index: 1;
+  width: 42%;
+}
+
+.discover-list-mosaic--fan[data-count="3"] .discover-list-mosaic__tile:nth-child(2) {
+  left: 26%;
+  z-index: 2;
+  width: 44%;
+}
+
+.discover-list-mosaic--fan[data-count="3"] .discover-list-mosaic__tile:nth-child(3) {
+  left: 52%;
+  right: 0;
+  z-index: 3;
+  width: auto;
+}
+
+.discover-list-mosaic--fan[data-count="2"] .discover-list-mosaic__tile:nth-child(1) {
+  left: 0;
+  z-index: 1;
+  width: 58%;
+}
+
+.discover-list-mosaic--fan[data-count="2"] .discover-list-mosaic__tile:nth-child(2) {
+  left: 42%;
+  right: 0;
+  z-index: 2;
+  width: auto;
+}
+
+.discover-list-mosaic--fan[data-count="1"] .discover-list-mosaic__tile:nth-child(1) {
+  left: 0;
+  right: 0;
+  width: auto;
+  z-index: 1;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.discover-list-mosaic-fallback {
+  color: var(--atomix-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.discover-list-source-badge {
+  position: absolute;
+  z-index: 5;
+  top: 0.55rem;
+  left: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--atomix-line) 75%, transparent);
+  background: color-mix(in srgb, var(--atomix-bg) 82%, transparent);
+  color: var(--atomix-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.discover-list-source-badge__icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  border-radius: 50%;
+}
+
+.discover-list-source-badge__letter {
+  display: inline-grid;
+  place-items: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--atomix-line) 80%, #000);
+  color: var(--atomix-text);
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.discover-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0.85rem 1rem 0.2rem;
+}
+
+.discover-list-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-width: 0;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--atomix-line) 85%, transparent);
+}
+
+.discover-list-stats-left {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.discover-list-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--atomix-muted);
+  white-space: nowrap;
+}
+
+.discover-list-stat svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+.discover-list-stat--likes {
+  color: #e8a45a;
+  flex-shrink: 0;
+}
+
+.discover-list-stat--likes svg {
+  color: #e8a45a;
+}
+
+.discover-list-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--atomix-muted);
+}
+
+.discover-list-date svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.discover-list-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.discover-list-desc {
+  margin: 0;
+  color: var(--atomix-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.discover-list-footer {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding: 1.15rem 1rem 0.95rem;
+}
+
+.discover-list-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.55rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--atomix-line);
+  background: color-mix(in srgb, var(--atomix-bg-raised, var(--atomix-surface)) 90%, #000);
+  color: var(--atomix-text);
+  font-weight: 600;
+}
+
+.discover-list-add svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.discover-list-add:hover:not(:disabled),
+.discover-list-add:focus-visible:not(:disabled) {
+  border-color: color-mix(in srgb, var(--atomix-accent) 50%, var(--atomix-line));
+  background: color-mix(in srgb, var(--atomix-accent) 14%, var(--atomix-surface));
+}
+
+.discover-toast {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--atomix-radius-sm, 0.7rem);
+  border: 1px solid var(--atomix-line);
+  background: var(--atomix-bg-raised, var(--atomix-surface));
+  color: var(--atomix-text);
+  font-size: 0.92rem;
+}
+
+.discover-empty-inline {
+  margin: 0;
+  color: var(--atomix-muted);
+  font-size: 0.92rem;
+}
+
+.discover-ai-panel {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.discover-ai-panel .placeholder-panel {
+  margin: 0;
+}
+
+.discover-ai-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--atomix-line);
+  color: var(--atomix-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.discover-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 1.15rem;
+  width: 100%;
+}
+
+@media (min-width: 700px) {
+  .discover-skeleton-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+@media (min-width: 980px) {
+  .discover-skeleton-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .discover-skeleton-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+}
+
+.discover-skeleton-card {
+  min-height: 22rem;
+  max-width: none;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--atomix-line);
+  background: linear-gradient(
+    90deg,
+    var(--atomix-surface),
+    color-mix(in srgb, var(--atomix-text) 6%, var(--atomix-surface)),
+    var(--atomix-surface)
+  );
+  background-size: 200% 100%;
+  animation: discover-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes discover-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-list-card,
+  .discover-skeleton-card {
+    transition: none;
+    animation: none;
+  }
+}
+
+.settings-shelf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+/* ——— Popup detalhe da lista ——— */
+
+.discover-list-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2.5vw, 1.5rem);
+  pointer-events: auto;
+}
+
+.discover-list-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  /* Sem blur pesado: embaçar a home/hero pode travar a página. */
+  background: rgba(6, 10, 16, 0.78);
+  cursor: pointer;
+}
+
+.discover-list-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(78rem, calc(100vw - 1.5rem));
+  max-height: min(52rem, calc(100vh - 1.5rem));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--atomix-line) 80%, transparent);
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--atomix-bg-raised) 96%, #000);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58);
+  pointer-events: auto;
+}
+
+.discover-list-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.discover-list-dialog-title-block {
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.discover-list-dialog-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--atomix-text);
+}
+
+.discover-list-dialog-title svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  color: var(--atomix-muted);
+}
+
+.discover-list-dialog-count {
+  margin: 0;
+  padding-left: 1.75rem;
+  color: var(--atomix-muted);
+  font-size: 0.92rem;
+}
+
+.discover-list-dialog-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.discover-list-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border-radius: 999px;
+  border: 1px solid var(--atomix-line);
+  background: color-mix(in srgb, var(--atomix-surface) 70%, transparent);
+}
+
+.discover-list-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.05rem;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--atomix-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.discover-list-view-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.discover-list-view-btn.is-active {
+  background: color-mix(in srgb, var(--atomix-text) 12%, transparent);
+  color: var(--atomix-text);
+}
+
+.discover-list-view-btn:hover,
+.discover-list-view-btn:focus-visible {
+  color: var(--atomix-text);
+}
+
+.discover-list-dialog-close {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.discover-list-dialog-body {
+  min-height: 12rem;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.discover-list-dialog-status {
+  margin: 1.5rem 0;
+  text-align: center;
+  color: var(--atomix-muted);
+}
+
+.discover-list-dialog-status.is-error {
+  color: var(--atomix-danger-soft);
+}
+
+.discover-list-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 900px) {
+  .discover-list-poster-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.discover-list-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 0.7rem;
+  overflow: hidden;
+  background: var(--atomix-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.discover-list-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.discover-list-poster:hover,
+.discover-list-poster:focus-visible {
+  border-color: color-mix(in srgb, var(--atomix-text) 55%, transparent);
+  outline: none;
+}
+
+.discover-list-poster.is-selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.discover-list-poster-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.55rem;
+  text-align: center;
+  color: var(--atomix-muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.discover-list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.discover-list-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.discover-list-row:hover,
+.discover-list-row:focus-visible {
+  background: color-mix(in srgb, var(--atomix-surface) 80%, transparent);
+  outline: none;
+}
+
+.discover-list-row.is-selected {
+  border-color: color-mix(in srgb, #fff 70%, transparent);
+  background: color-mix(in srgb, var(--atomix-surface) 90%, transparent);
+}
+
+.discover-list-row-thumb {
+  width: 2.6rem;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  background: var(--atomix-surface);
+}
+
+.discover-list-row-thumb img,
+.discover-list-row-thumb span {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.discover-list-row-meta {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.discover-list-row-meta strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover-list-row-meta span {
+  color: var(--atomix-muted);
+  font-size: 0.86rem;
+}
+
+.discover-list-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.15rem;
+  border-top: 1px solid color-mix(in srgb, var(--atomix-line) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-list-poster {
+    transition: none;
+  }
+}
+
+/*
+  Acrílico ligado (html[data-acrylic-bg="on"]).
+  Cards, botão “adicionar”, campo e aviso usam o preenchimento
+  de appearance-acrylic.css (--acrylic-panel-fill / --acrylic-item-fill).
+  Aqui ficam o que esse gancho não cobre: hover, toggle, chips e o modal.
+  Com acrílico desligado, nada disto aplica.
+*/
+html[data-acrylic-bg="on"] .discover-page .discover-list-card:hover,
+html[data-acrylic-bg="on"] .discover-page .discover-list-card:focus-within {
+  border-color: color-mix(in srgb, var(--atomix-accent) 45%, var(--acrylic-panel-line));
+}
+
+html[data-acrylic-bg="on"] .discover-list-dialog-close {
+  border: 1px solid var(--acrylic-panel-line);
+  background: var(--acrylic-item-fill);
+  color: var(--atomix-text);
+  box-shadow: inset 0 1px 0 var(--acrylic-panel-rim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-acrylic-bg="on"] .discover-list-add:hover:not(:disabled),
+html[data-acrylic-bg="on"] .discover-list-add:focus-visible:not(:disabled) {
+  border-color: color-mix(in srgb, var(--atomix-accent) 50%, var(--acrylic-panel-line));
+  background: color-mix(in srgb, var(--atomix-accent) 16%, var(--acrylic-item-fill));
+}
+
+html[data-acrylic-bg="on"] .discover-source-chip.is-selected,
+html[data-acrylic-bg="on"] .discover-control-btn.is-selected {
+  border-color: color-mix(in srgb, var(--atomix-text) 45%, var(--acrylic-panel-line));
+  background: color-mix(in srgb, var(--atomix-text) 10%, var(--acrylic-item-fill));
+}
+
+html[data-acrylic-bg="on"] .discover-list-view-toggle {
+  border-color: var(--acrylic-panel-line);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--atomix-text) 4%, transparent) 0%,
+      transparent 42%
+    ),
+    linear-gradient(180deg, var(--acrylic-panel-fill-top), var(--acrylic-panel-fill));
+  box-shadow: inset 0 1px 0 var(--acrylic-panel-rim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-acrylic-bg="on"] .discover-list-view-btn.is-active {
+  background: color-mix(in srgb, var(--atomix-text) 10%, transparent);
+  color: var(--atomix-text);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--atomix-text) 8%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--atomix-text) 5%, transparent);
+}
+
+
+html[data-acrylic-bg="on"] .discover-list-source-badge {
+  background: var(--acrylic-float-fill);
+  border-color: var(--acrylic-panel-line);
+}
+
+html[data-acrylic-bg="on"] .discover-list-stats {
+  border-bottom-color: var(--acrylic-panel-line);
+}
+
+html[data-acrylic-bg="on"] .discover-list-row:hover,
+html[data-acrylic-bg="on"] .discover-list-row:focus-visible,
+html[data-acrylic-bg="on"] .discover-list-row.is-selected {
+  background: var(--acrylic-item-fill);
+}
+
+html[data-acrylic-bg="on"] .discover-list-row.is-selected {
+  border-color: color-mix(in srgb, var(--atomix-text) 55%, var(--acrylic-panel-line));
+}
+
+html[data-acrylic-bg="on"] .discover-list-dialog-foot {
+  border-top-color: var(--acrylic-panel-line);
+}
+
+html[data-acrylic-bg="on"] .discover-list-poster-fallback,
+html[data-acrylic-bg="on"] .discover-list-row-thumb {
+  background: var(--acrylic-item-fill);
+}
+
+html[data-acrylic-bg="on"] .discover-skeleton-card {
+  border-color: var(--acrylic-panel-line);
+  background-image: linear-gradient(
+    90deg,
+    var(--acrylic-panel-fill),
+    color-mix(in srgb, var(--atomix-text) 8%, var(--acrylic-panel-fill-top)),
+    var(--acrylic-panel-fill)
+  );
+  box-shadow: inset 0 1px 0 var(--acrylic-panel-rim);
+}

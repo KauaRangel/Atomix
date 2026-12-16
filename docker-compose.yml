@@ -4,7 +4,7 @@ services:
     container_name: atomix-db
     restart: unless-stopped
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-atomix}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-altere-esta-senha}
@@ -18,35 +18,89 @@ services:
       retries: 10
 
   api:
-    profiles: ["apps"]
     build:
       context: ./apps/api
       dockerfile: Dockerfile
     container_name: atomix-api
     restart: unless-stopped
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    # Evita que sync IPTV gigante consuma toda a RAM do host (OOM mata só o contêiner).
+    mem_limit: ${ATOMIX_API_MEM_LIMIT:-1536m}
+    env_file:
+      - ./apps/api/.env
     ports:
-      - "3001:3001"
+      - "127.0.0.1:${API_PORT:-3001}:3001"
     environment:
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-atomix}:${POSTGRES_PASSWORD:-altere-esta-senha}@db:5432/${POSTGRES_DB:-atomix}
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: http://localhost:3000,http://localhost:3002,https://kauazinlab.online
+      PUBLIC_API_URL: ""
+      ATOMIX_DATA_DIR: /usr/src/app/data
+      # Listas M3U: streaming em disco; importação independente da identificação.
+      ATOMIX_IPTV_MAX_ENTRIES: ${ATOMIX_IPTV_MAX_ENTRIES:-200000}
+      ATOMIX_IPTV_UPLOAD_MAX_BYTES: ${ATOMIX_IPTV_UPLOAD_MAX_BYTES:-536870912}
+      ATOMIX_IPTV_IMPORT_BATCH_SIZE: ${ATOMIX_IPTV_IMPORT_BATCH_SIZE:-250}
+      ATOMIX_IPTV_DEFER_PROBE_BYTES: ${ATOMIX_IPTV_DEFER_PROBE_BYTES:-33554432}
+      # Limite do heap Node — falha cedo em vez de congelar o PC.
+      NODE_OPTIONS: ${ATOMIX_API_NODE_OPTIONS:---max-old-space-size=1024}
+      # Caminhos DENTRO do Linux do contêiner. O Windows entra pelos volumes abaixo.
+      ATOMIX_LIBRARY_ROOTS: ${ATOMIX_CONTAINER_LIBRARY_ROOTS:-/media/library-1;/media/library-2;/media/library-3}
+      MEDIA_LIBRARY_PATH: /media/library-1
+      ATOMIX_MEDIA_HOST_1: ${ATOMIX_MEDIA_HOST_1:-./media/library-1}
+      ATOMIX_CONTAINER_LIBRARY_ROOTS: ${ATOMIX_CONTAINER_LIBRARY_ROOTS:-/media/library-1;/media/library-2;/media/library-3}
+      # Bloco 1: indexar filmes/episódios ainda em download nas pastas da biblioteca.
+      ATOMIX_LIBRARY_INCOMPLETE_MEDIA: ${ATOMIX_LIBRARY_INCOMPLETE_MEDIA:-true}
+      JWT_SECRET: ${JWT_SECRET:-altere-esta-chave-local}
+      # Usar FFmpeg do apt (5.x). Pacotes npm *-static (4.0.2) segfaultam em MPEG-TS ao vivo.
+      FFMPEG_PATH: /usr/bin/ffmpeg
+      FFPROBE_PATH: /usr/bin/ffprobe
+      # Porta do WebDAV do TeleDisco no Windows (muda a cada abertura do app).
+      TELEDISCO_WEBDAV_URL: ${TELEDISCO_WEBDAV_URL:-http://host.docker.internal:53235/}
+      TELEDISCO_MOUNT_WAIT_SECONDS: ${TELEDISCO_MOUNT_WAIT_SECONDS:-45}
+    volumes:
+      # Gravação liberada para o Atomix salvar pôster, fundo e logo na pasta da mídia.
+      - ${ATOMIX_MEDIA_HOST_1:-./media/library-1}:/media/library-1
+      - ${ATOMIX_MEDIA_HOST_2:-./media/library-2}:/media/library-2
+      #- "T:/Atomix/Filmes:/media/library-3"
+      - ./apps/api/data:/usr/src/app/data
+      - ./apps/api/secrets/teledisco-bearer-token.secret:/run/secrets/teledisco-bearer-token:ro
+      - atomix_teledisco_cache:/var/cache/atomix-teledisco
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 240s
 
   web:
-    profiles: ["apps"]
     build:
       context: ./apps/web
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: same-origin
     container_name: atomix-web
     restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3001
+      NODE_ENV: production
     ports:
       - "3000:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3001
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
+  atomix_teledisco_cache:
   atomix_postgres_data:

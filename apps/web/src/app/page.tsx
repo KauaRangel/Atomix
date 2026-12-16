@@ -1,9 +1,9 @@
-import { HomeCatalog } from "@/components/home-catalog";
+import { AreaCatalog } from "@/components/area-catalog";
 
 export default function Home() {
   return (
     <div className="page">
-      <HomeCatalog />
+      <AreaCatalog area="home" />
     </div>
   );
 }

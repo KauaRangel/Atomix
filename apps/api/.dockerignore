@@ -6,3 +6,5 @@ coverage
 *.md
 test
 **/*.spec.ts
+
+secrets/

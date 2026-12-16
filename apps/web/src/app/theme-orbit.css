@@ -1,0 +1,369 @@
+/*
+  Tema opcional Órbita (orbit).
+  Só vale com html[data-theme="orbit"]. Não altera o tema padrão Atomix.
+  Identidade azul profunda, premium e tecnológica — isolada e desativada por padrão.
+*/
+
+[data-theme="orbit"] {
+  /* Fundos */
+  --atomix-bg: #050a12;
+  --atomix-bg-raised: #0a1220;
+  --atomix-surface: #111b2c;
+  --orbit-surface-elevated: #162338;
+  --orbit-secondary: #0c1626;
+
+  /* Bordas e texto */
+  --atomix-line: #243247;
+  --orbit-line-strong: #33465f;
+  --atomix-text: #e8eef8;
+  --atomix-muted: #8496ad;
+
+  /* Interação / marca azul */
+  --atomix-accent: #3b82f6;
+  --atomix-accent-hover: #5b9aff;
+  --atomix-on-accent: #061018;
+  --orbit-interactive: #3b82f6;
+  --orbit-selection: #1a3f73;
+  --orbit-focus: #7eb6ff;
+  --orbit-highlight: #a8cfff;
+
+  /* Semântica */
+  --atomix-danger: #e25a6a;
+  --atomix-danger-soft: #f0a8b0;
+  --orbit-success: #3dcf8e;
+  --orbit-warning: #e6b84d;
+  --orbit-error: #e25a6a;
+
+  /* Forma — mais precisa que o padrão */
+  --atomix-radius: 1rem;
+  --atomix-radius-sm: 0.7rem;
+  --orbit-radius-control: 0.75rem;
+  --orbit-glow: 0 0 0 1px color-mix(in srgb, var(--atomix-accent) 28%, transparent),
+    0 12px 32px rgba(3, 10, 22, 0.55);
+  --orbit-inset: inset 0 1px 0 rgba(168, 207, 255, 0.06);
+}
+
+[data-theme="orbit"] ::selection {
+  background: color-mix(in srgb, var(--orbit-selection) 88%, transparent);
+  color: var(--atomix-text);
+}
+
+[data-theme="orbit"] body {
+  font-family: var(--font-orbit), var(--font-outfit), system-ui, sans-serif;
+  letter-spacing: -0.011em;
+  background:
+    radial-gradient(1100px 580px at 12% -12%, color-mix(in srgb, #1e4d9c 22%, transparent), transparent 55%),
+    radial-gradient(900px 520px at 92% 4%, color-mix(in srgb, #0d2a5c 38%, transparent), transparent 50%),
+    radial-gradient(700px 420px at 48% 108%, color-mix(in srgb, #132844 45%, transparent), transparent 55%),
+    var(--atomix-bg);
+  color: var(--atomix-text);
+}
+
+[data-theme="orbit"] :focus-visible {
+  outline: 2px solid var(--orbit-focus);
+  outline-offset: 3px;
+}
+
+/* —— Logo: marca oficial única (ícone + tipografia) —— */
+[data-theme="orbit"] .logo-mark {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--atomix-accent) 35%, transparent));
+}
+
+/* —— Header / navegação —— */
+[data-theme="orbit"] .site-header {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--atomix-bg) 22%, transparent) 0%,
+    color-mix(in srgb, var(--orbit-secondary) 12%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+[data-theme="orbit"] .site-header::before {
+  border: 0;
+  height: clamp(12rem, 28vh, 18rem);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #050a12 96%, #0c2240) 0%,
+    color-mix(in srgb, var(--orbit-secondary) 86%, transparent) 16%,
+    color-mix(in srgb, var(--orbit-secondary) 55%, transparent) 40%,
+    color-mix(in srgb, var(--orbit-secondary) 28%, transparent) 64%,
+    color-mix(in srgb, var(--orbit-secondary) 10%, transparent) 84%,
+    transparent 100%
+  );
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="orbit"] .nav-link {
+  border-radius: var(--orbit-radius-control);
+  transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+[data-theme="orbit"] .nav-link.is-active {
+  background: color-mix(in srgb, var(--atomix-accent) 14%, transparent);
+  color: var(--orbit-highlight);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atomix-accent) 28%, transparent);
+}
+
+[data-theme="orbit"] .nav-link:hover,
+[data-theme="orbit"] .nav-link:focus-visible {
+  background: color-mix(in srgb, var(--atomix-accent) 10%, transparent);
+}
+
+/* GooeyNav desktop — tokens Órbita (pill via --atomix-accent no JS) */
+[data-theme="orbit"] .atomix-gooey-nav {
+  --gn-ink: var(--atomix-text);
+  --gn-muted: var(--atomix-muted);
+}
+
+[data-theme="orbit"] .atomix-gooey-nav a:focus-visible,
+[data-theme="orbit"] .atomix-gooey-nav button:focus-visible {
+  outline-color: var(--orbit-focus);
+}
+
+/* —— Botões —— */
+[data-theme="orbit"] :is(.button-primary, .button-play) {
+  border-radius: var(--orbit-radius-control);
+  background: linear-gradient(180deg, var(--atomix-accent-hover), var(--atomix-accent));
+  color: var(--atomix-on-accent);
+  border: 1px solid color-mix(in srgb, var(--orbit-highlight) 30%, transparent);
+  box-shadow: var(--orbit-inset), 0 8px 22px color-mix(in srgb, var(--atomix-accent) 28%, transparent);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+[data-theme="orbit"] :is(.button-primary, .button-play):hover {
+  filter: brightness(1.06);
+  box-shadow: var(--orbit-inset), 0 10px 28px color-mix(in srgb, var(--atomix-accent) 38%, transparent);
+}
+
+[data-theme="orbit"] :is(.button-secondary, .button-info, .search-toggle) {
+  border-radius: var(--orbit-radius-control);
+  background: color-mix(in srgb, var(--atomix-surface) 88%, transparent);
+  border: 1px solid var(--atomix-line);
+  color: var(--atomix-text);
+  box-shadow: var(--orbit-inset);
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+[data-theme="orbit"] :is(.button-secondary, .button-info, .search-toggle, .theme-option):hover {
+  background: var(--orbit-surface-elevated);
+  border-color: var(--orbit-line-strong);
+}
+
+[data-theme="orbit"] :is(.button-primary, .button-play, .button-secondary, .button-info, .theme-option):active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* —— Inputs / menus / modais —— */
+[data-theme="orbit"] :is(
+  .user-menu-panel,
+  .genre-menu-panel,
+  .popup-select-menu,
+  .popup-select-trigger,
+  .settings-nav,
+  .settings-card,
+  .settings-shelf,
+  .activity-settings,
+  .activity-actions,
+  .activity-file,
+  .activity-row,
+  .library-stat,
+  .library-card,
+  .technical-modal-card,
+  .media-context-menu,
+  .notice-panel,
+  .shelf-wizard-panel,
+  .shelf-wizard-preview,
+  .collection-editor-panel,
+  .media-panel,
+  .placeholder-panel,
+  .folder-path-panel,
+  .calendar-dialog
+) {
+  background: color-mix(in srgb, var(--atomix-surface) 94%, #000);
+  border: 1px solid var(--atomix-line);
+  box-shadow: var(--orbit-glow);
+  border-radius: var(--atomix-radius);
+}
+
+[data-theme="orbit"] .search-form.is-open {
+  background: var(--atomix-surface);
+  border: 1px solid var(--orbit-line-strong);
+  box-shadow: var(--orbit-glow);
+}
+
+[data-theme="orbit"] :is(.user-menu-item, .genre-menu-option, .popup-select-option):hover,
+[data-theme="orbit"] :is(.user-menu-item, .genre-menu-option, .popup-select-option):focus-visible,
+[data-theme="orbit"] .media-context-menu button:hover,
+[data-theme="orbit"] .media-context-menu button:focus-visible {
+  background: color-mix(in srgb, var(--atomix-accent) 12%, transparent);
+  color: var(--orbit-highlight);
+}
+
+[data-theme="orbit"] .settings-nav-item.is-active {
+  background: color-mix(in srgb, var(--atomix-text) 10%, transparent);
+  border-color: transparent;
+  color: var(--atomix-text);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atomix-text) 8%, transparent);
+}
+
+[data-theme="orbit"] .settings-nav-item.is-active svg {
+  color: var(--atomix-accent);
+}
+
+[data-theme="orbit"] :is(.settings-card, .settings-shelf, .search-form) :is(input, select),
+[data-theme="orbit"] :is(.settings-card, .settings-shelf) textarea {
+  background: var(--orbit-secondary);
+  border: 1px solid var(--atomix-line);
+  border-radius: var(--orbit-radius-control);
+  color: var(--atomix-text);
+}
+
+[data-theme="orbit"] :is(.settings-card, .settings-shelf, .search-form, .activity-board)
+  :is(input, select, textarea):focus-visible {
+  border-color: var(--orbit-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--atomix-accent) 22%, transparent);
+}
+
+/* —— Cards / shelves / banners —— */
+[data-theme="orbit"] .media-card-image {
+  border-radius: var(--atomix-radius-sm);
+  box-shadow: 0 10px 28px rgba(2, 8, 18, 0.55);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+[data-theme="orbit"] .media-card-link:hover .media-card-image,
+[data-theme="orbit"] .media-card-link:focus-visible .media-card-image {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--atomix-accent) 45%, transparent),
+    0 16px 36px rgba(2, 8, 18, 0.65);
+  filter: saturate(1.05) brightness(1.03);
+}
+
+[data-theme="orbit"] .shelf-header h2,
+[data-theme="orbit"] .shelf-header h3 {
+  font-family: var(--font-heebo), var(--font-orbit), var(--font-outfit), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+[data-theme="orbit"] .shelf-arrow {
+  border-color: color-mix(in srgb, var(--orbit-line-strong) 55%, transparent);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--orbit-highlight) 8%, transparent) 0%,
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--atomix-surface) 62%, transparent);
+  box-shadow:
+    var(--orbit-inset),
+    0 8px 22px color-mix(in srgb, #000 34%, transparent);
+}
+
+[data-theme="orbit"] .shelf-arrow:hover,
+[data-theme="orbit"] .shelf-arrow:focus-visible {
+  border-color: var(--orbit-line-strong);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--orbit-highlight) 12%, transparent) 0%,
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--orbit-surface-elevated) 70%, transparent);
+}
+
+[data-theme="orbit"] :is(.movie-billboard, .hero-banner, .billboard) {
+  border-radius: var(--atomix-radius);
+}
+
+[data-theme="orbit"] .movie-billboard::after,
+[data-theme="orbit"] .hero-banner::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--atomix-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--atomix-bg) 55%, transparent) 48%,
+    transparent 78%
+  );
+}
+
+/* —— Progresso / estados —— */
+[data-theme="orbit"] :is(.progress, .progress-bar, .watch-progress, .media-progress) {
+  background: color-mix(in srgb, var(--atomix-line) 70%, transparent);
+}
+
+[data-theme="orbit"] :is(.progress > span, .progress-bar > span, .watch-progress-fill, .media-progress-fill) {
+  background: linear-gradient(90deg, var(--atomix-accent), var(--orbit-focus));
+}
+
+[data-theme="orbit"] .skeleton {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--atomix-surface) 80%, transparent) 20%,
+    color-mix(in srgb, var(--orbit-focus) 12%, var(--atomix-surface)) 42%,
+    color-mix(in srgb, var(--atomix-surface) 80%, transparent) 64%
+  );
+  background-size: 220% 100%;
+}
+
+[data-theme="orbit"] .watch-root {
+  background: #03070f;
+  color: var(--atomix-text);
+}
+
+[data-theme="orbit"] :is(button, input, select):disabled {
+  opacity: 0.45;
+  transform: none;
+}
+
+/* —— Tabs / chips leves —— */
+[data-theme="orbit"] :is(.tabs, .chip-row, .filter-row) :is(button, a, .chip) {
+  border-radius: var(--orbit-radius-control);
+}
+
+[data-theme="orbit"] :is(.tabs, .chip-row, .filter-row) :is(button, a, .chip).is-active,
+[data-theme="orbit"] :is(.tabs, .chip-row, .filter-row) :is(button, a, .chip)[aria-selected="true"] {
+  background: color-mix(in srgb, var(--atomix-accent) 16%, transparent);
+  color: var(--orbit-highlight);
+  border-color: color-mix(in srgb, var(--atomix-accent) 40%, transparent);
+}
+
+/* —— Swatch do seletor (escopo global do preview) —— */
+.theme-swatch.is-orbit {
+  background:
+    radial-gradient(circle at 22% 22%, #7eb6ff 0 14%, transparent 15%),
+    radial-gradient(ellipse 70% 40% at 55% 58%, transparent 42%, #3b82f6 43% 46%, transparent 47%),
+    linear-gradient(160deg, #111b2c, #050a12);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="orbit"] .site-header {
+    background: var(--atomix-bg);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="orbit"] :is(
+    .button-primary,
+    .button-play,
+    .button-secondary,
+    .button-info,
+    .theme-option,
+    .media-card-image,
+    .nav-link
+  ) {
+    transition: none;
+  }
+
+  [data-theme="orbit"] :is(.button-primary, .button-play, .button-secondary, .button-info, .theme-option):active {
+    transform: none;
+  }
+
+  [data-theme="orbit"] .media-card-link:hover .media-card-image,
+  [data-theme="orbit"] .media-card-link:focus-visible .media-card-image {
+    transform: none;
+  }
+}

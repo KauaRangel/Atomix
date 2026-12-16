@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiBase } from "@/lib/http";
 
 type HealthResponse = {
   status?: string;
@@ -12,7 +13,7 @@ type StatusState = "loading" | "ok" | "error";
 export function ApiStatus() {
   const [state, setState] = useState<StatusState>("loading");
   const [detail, setDetail] = useState("Consultando a API...");
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+  const apiUrl = apiBase;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,7 +38,9 @@ export function ApiStatus() {
       } catch {
         setState("error");
         setDetail(
-          `Não foi possível conectar em ${apiUrl}/health. Suba o PostgreSQL e a API.`,
+          apiUrl
+            ? `Não foi possível conectar em ${apiUrl}/health. Suba o PostgreSQL e a API.`
+            : "Não foi possível conectar à API do Atomix.",
         );
       }
     }

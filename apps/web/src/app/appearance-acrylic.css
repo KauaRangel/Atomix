@@ -1,0 +1,662 @@
+/*
+  Fundo em acrílico — opção de aparência (não é tema).
+
+  Performance:
+  - A arte da Hero já vem ofuscada no .page-backdrop.
+  - Cards/painéis usam preenchimento translúcido (sem backdrop-filter em massa).
+  - Só menus flutuantes (poucos) usam blur leve.
+*/
+
+:root {
+  /* Escuro/opacidade só nos cards. */
+  --acrylic-panel-fill: color-mix(in srgb, var(--atomix-bg-raised) 72%, transparent);
+  --acrylic-panel-fill-top: color-mix(in srgb, var(--atomix-surface) 68%, transparent);
+  --acrylic-item-fill: color-mix(in srgb, var(--atomix-surface) 78%, transparent);
+  --acrylic-panel-line: color-mix(in srgb, var(--atomix-text) 12%, transparent);
+  --acrylic-panel-rim: color-mix(in srgb, var(--atomix-text) 14%, transparent);
+  /* Transparência no nível da sidebar + blur forte (embaçado de verdade). */
+  --acrylic-float-blur: blur(64px) saturate(1.45);
+  --acrylic-float-fill: color-mix(in srgb, var(--atomix-bg-raised) 58%, transparent);
+}
+
+.page-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--atomix-bg);
+}
+
+.page-backdrop__image {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.62;
+}
+
+/* Sem véu escuro — era o que fazia borda preta nas laterais/embaixo. */
+.page-backdrop__veil {
+  display: none;
+}
+
+html[data-acrylic-bg="on"] body {
+  background: var(--atomix-bg);
+}
+
+html[data-acrylic-bg="on"] .app-shell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+html[data-acrylic-bg="on"] .page-backdrop {
+  display: block;
+}
+
+/* Tokens: cards “enxergam” a arte ofuscada por baixo. */
+html[data-acrylic-bg="on"] {
+  --settings-panel-fill: var(--acrylic-panel-fill);
+  --settings-panel-fill-top: var(--acrylic-panel-fill-top);
+  --settings-item-fill: var(--acrylic-item-fill);
+  --settings-panel-rim: var(--acrylic-panel-rim);
+  --settings-panel-rim-soft: var(--acrylic-panel-line);
+}
+
+html[data-acrylic-bg="on"] :is(
+  .settings-nav,
+  .settings-card,
+  .settings-shelf,
+  .monitor-card,
+  .popup-select-trigger,
+  .activity-settings,
+  .activity-actions,
+  .activity-detail,
+  .hero-block,
+  .iptv-create-form,
+  .iptv-import-block,
+  .iptv-rescan-report,
+  .trickplay-picker,
+  .requests-card,
+  .user-config-section,
+  .user-config-head,
+  .account-board .account-card,
+  .shelf-wizard-panel,
+  .shelf-wizard-preview,
+  .collection-editor-panel,
+  .library-stat,
+  .library-card,
+  .media-panel,
+  .placeholder-panel,
+  .folder-path-panel,
+  .shelf-review,
+  .discover-list-card,
+  .discover-search-panel
+) {
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--atomix-text) 7%, transparent) 0%,
+      transparent 42%
+    ),
+    linear-gradient(180deg, var(--acrylic-panel-fill-top), var(--acrylic-panel-fill));
+  border-color: var(--acrylic-panel-line);
+  box-shadow:
+    inset 0 1px 0 var(--acrylic-panel-rim),
+    inset 0 -1px 0 color-mix(in srgb, #000 16%, transparent),
+    0 10px 28px color-mix(in srgb, #000 18%, transparent);
+  /* Sem backdrop-filter aqui — evita travar telas com muitos cards. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-acrylic-bg="on"] .monitor-card {
+  isolation: auto;
+}
+
+html[data-acrylic-bg="on"] :is(
+  .theme-option,
+  .settings-shelf-card,
+  .settings-organize-item,
+  .activity-row,
+  .activity-file,
+  .user-config-profile,
+  .settings-list > li,
+  .iptv-pending-face,
+  .settings-optional-filter,
+  .discover-list-add,
+  .discover-search-field input,
+  .discover-source-chip,
+  .discover-control-btn,
+  .discover-toast
+) {
+  background: var(--acrylic-item-fill);
+  border-color: var(--acrylic-panel-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
+  Wizard de prateleira: cada filtro já tinha blur próprio.
+  Com o fundo acrílico isso multiplica e trava — desliga o blur dos filtros.
+*/
+html[data-acrylic-bg="on"] .shelf-wizard-panel--filters .settings-optional-filter {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--atomix-text) 6%, transparent) 0%,
+      transparent 42%
+    ),
+    var(--acrylic-item-fill);
+}
+
+/*
+  Header com isolation:isolate impede o backdrop-filter de “ver” os posters.
+  Com acrílico ligado, libera o stacking pra o menu embacar o fundo de verdade.
+*/
+html[data-acrylic-bg="on"] .site-header {
+  isolation: auto;
+}
+
+/*
+  Menus flutuantes: mesma família da sidebar (translúcido),
+  com blur bem mais forte pra embacar o que está atrás — sem virar chapa preta.
+*/
+html[data-acrylic-bg="on"] :is(
+  .user-menu-panel,
+  .genre-menu-panel,
+  .popup-select-menu,
+  .media-context-menu,
+  .technical-modal-card,
+  .notice-panel,
+  .cast-dialog-panel
+) {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--atomix-text) 5%, transparent) 0%,
+      transparent 42%
+    ),
+    var(--acrylic-float-fill);
+  border-color: color-mix(in srgb, var(--atomix-line) 65%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--atomix-text) 8%, transparent),
+    0 14px 36px color-mix(in srgb, #000 40%, transparent);
+  -webkit-backdrop-filter: var(--acrylic-float-blur);
+  backdrop-filter: var(--acrylic-float-blur);
+}
+
+/*
+  Calendário e popup de lista ≈ tela cheia: NÃO usar backdrop-filter.
+  blur forte em cima de hero/vídeo/prateleiras congela a GPU —
+  o modal some na prática e a página fica sem clique.
+  O vidro vem do degradê + borda, igual ao calendário.
+*/
+html[data-acrylic-bg="on"] :is(.calendar-dialog, .discover-list-dialog) {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--atomix-text) 7%, transparent) 0%,
+      transparent 40%
+    ),
+    color-mix(in srgb, var(--atomix-bg-raised) 94%, #000);
+  border-color: color-mix(in srgb, var(--atomix-line) 75%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--atomix-text) 10%, transparent),
+    0 22px 56px color-mix(in srgb, #000 48%, transparent);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-acrylic-bg="on"] :is(.calendar-overlay-backdrop, .discover-list-overlay-backdrop) {
+  background: rgba(6, 10, 16, 0.78);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-acrylic-bg="on"] .user-menu-panel {
+  /* Um pouco mais de corpo que a sidebar, ainda transparente; o “embaçado” vem do blur. */
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--atomix-text) 5%, transparent) 0%,
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--atomix-bg-raised) 62%, transparent);
+  -webkit-backdrop-filter: blur(72px) saturate(1.5);
+  backdrop-filter: blur(72px) saturate(1.5);
+}
+
+/*
+  Réplica do ambient da referência (Apple TV / Homem-Aranha):
+  hero nítido → dissolve suave → glow de COR (vermelho/âmbar) atrás do conteúdo.
+  Sem capa/logo fantasma; scroll limpo.
+*/
+/* Esconde o fundo global só enquanto a ficha está montada (atributo do AcrylicDetailsMark). */
+html[data-acrylic-bg="on"][data-acrylic-details="on"] .page-backdrop__image {
+  opacity: 0;
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) {
+  background: transparent;
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-details {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  overflow: clip;
+}
+
+/* Cobre o artigo inteiro (hero + elenco + similares) — sem corte na altura do billboard. */
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Camada própria: evita rasterizar blur/máscaras de novo na 1ª rolagem. */
+  transform: translateZ(0);
+  contain: paint;
+  /* Rampa contínua — stops densos aqui apareciam como faixas
+     quando a mídia do banner dissolvia e revelava o ambient. */
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ambient-deep, var(--atomix-bg)) 46%, var(--atomix-bg)) 0%,
+      color-mix(in srgb, var(--ambient-deep, var(--atomix-bg)) 40%, var(--atomix-bg)) 50%,
+      color-mix(in srgb, var(--ambient-deep, var(--atomix-bg)) 28%, var(--atomix-bg)) 78%,
+      var(--atomix-bg) 100%
+    );
+}
+
+/* Base micro (16×9→scale): só enquanto a paleta CSS ainda não chegou. */
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient-wash {
+  position: absolute;
+  left: 50%;
+  top: min(42vh, 28rem);
+  width: 16px;
+  height: 9px;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  transform: translate3d(-50%, -50%, 0) scale(120);
+  filter: blur(10px) saturate(1.4) brightness(0.5);
+  opacity: 0.7;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.7) 48%,
+    rgba(0, 0, 0, 0.28) 68%,
+    transparent 92%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.7) 48%,
+    rgba(0, 0, 0, 0.28) 68%,
+    transparent 92%
+  );
+}
+
+/*
+  Glow da página (atrás do billboard/body): radiais da paleta em vh
+  para acompanhar hero → elenco → similares e sumir em fade longo.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient > .movie-ambient-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  contain: paint;
+  background:
+    radial-gradient(
+      ellipse 85% 58% at 92% 28vh,
+      var(--ambient-right, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 72% 52% at 6% 36vh,
+      var(--ambient-left, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 115% 62% at 50% 54vh,
+      var(--ambient-mid, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 130% 70% at 50% 72vh,
+      var(--ambient-deep, transparent) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 110% 55% at 20% 88vh,
+      color-mix(in srgb, var(--ambient-left, transparent) 65%, transparent) 0%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 110% 55% at 80% 92vh,
+      color-mix(in srgb, var(--ambient-right, transparent) 60%, transparent) 0%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 100% 50% at 50% 115vh,
+      color-mix(in srgb, var(--ambient-deep, transparent) 45%, transparent) 0%,
+      transparent 85%
+    );
+  opacity: 0.68;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 42%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 42%,
+    transparent 100%
+  );
+}
+
+/*
+  Empilhamento irmãos (acrylic):
+  0) .movie-ambient + .movie-ambient-bridge  (atrás)
+  1) .movie-billboard                        (acima da ponte)
+  2) .movie-details-body                     (acima do hero; overlap do Elenco)
+
+  Dentro do billboard (isolation):
+  mídia → glow--hero (2) → shade/wash (3) → content (4) → actions (5)
+*/
+
+/* Wash de cor no rodapé — sutil, longo, atrás do content.
+   Máscara em rampa única (sem patamares) para não gerar faixas. */
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard .movie-ambient-glow--hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(
+      ellipse 95% 48% at 94% 88%,
+      color-mix(in srgb, var(--ambient-right, transparent) 70%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 85% 46% at 4% 90%,
+      color-mix(in srgb, var(--ambient-left, transparent) 68%, transparent) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 115% 52% at 50% 94%,
+      color-mix(in srgb, var(--ambient-deep, transparent) 65%, transparent) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 105% 44% at 50% 90%,
+      color-mix(in srgb, var(--ambient-mid, transparent) 62%, transparent) 0%,
+      transparent 56%
+    );
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 62%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 62%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+/*
+  Ponte: z=0 — atrás do billboard. Preenche o MIOLHO (Assistir→Elenco)
+  com ambient contínuo quando a mídia dissolve; sem faixa sólida.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient-bridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62vh;
+  height: 65vh;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  contain: paint;
+  /* Sem linear no topo — cor sólida em 0% virava faixa no Assistir. */
+  background:
+    radial-gradient(
+      ellipse 140% 55% at 50% 8%,
+      color-mix(in srgb, var(--ambient-deep, transparent) 42%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 120% 70% at 12% 22%,
+      color-mix(in srgb, var(--ambient-left, transparent) 46%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 120% 70% at 88% 20%,
+      color-mix(in srgb, var(--ambient-right, transparent) 46%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 150% 85% at 50% 32%,
+      color-mix(in srgb, var(--ambient-mid, transparent) 44%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 170% 95% at 50% 48%,
+      color-mix(in srgb, var(--ambient-deep, transparent) 38%, transparent) 0%,
+      transparent 72%
+    );
+  opacity: 0.45;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 28%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 28%,
+    transparent 100%
+  );
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient-scrim {
+  /* Scrim extra no acrylic somava outra rampa sob o banner → faixas. */
+  display: none;
+}
+
+/*
+  Billboard acima da ponte.
+  Sem soft-edge: fade para transparente revelava ambient roxo sob
+  um rodapé navy (#0a1018) e gerava a barra escura no Elenco.
+  A junção fica contínua porque shade e ambient fecham na mesma mix.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  isolation: isolate;
+  box-shadow: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard-content {
+  position: relative;
+  z-index: 4;
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .detail-trailer-controls {
+  z-index: 5;
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard-actions {
+  position: relative;
+  z-index: 5;
+}
+
+/*
+  Dissolve da mídia: onset um pouco mais baixo para a imagem
+  permanecer na faixa do Assistir; rampa única até o Elenco.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard-image,
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .detail-trailer-still,
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .detail-trailer-player,
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .detail-trailer video.movie-billboard-video {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .detail-trailer-still.is-covered {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/*
+  Shade = fumê em rampa única (3 stops verticais).
+  Fecha na mesma mix roxa do ambient (não em --atomix-bg puro),
+  senão surge barra navy sobre o glow do Elenco.
+  Ruído sutil anti-banding de alpha.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard-shade {
+  z-index: 3;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--atomix-bg) 28%, transparent) 0%,
+      color-mix(in srgb, var(--atomix-bg) 8%, transparent) 34%,
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 38%,
+      color-mix(
+        in srgb,
+        var(--ambient-deep, var(--atomix-bg)) 14%,
+        transparent
+      ) 66%,
+      color-mix(
+        in srgb,
+        var(--ambient-deep, var(--atomix-bg)) 40%,
+        var(--atomix-bg)
+      ) 100%
+    );
+  background-size: 120px 120px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+/* Body acima do billboard; overlap (-2.5rem) preservado. */
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-details-body {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  content-visibility: auto;
+  contain-intrinsic-size: 1200px;
+}
+
+/*
+  Sem ::before opaco na junção — a faixa sólida gerava degrau de cor
+  contra o glow roxo do ambient sob o Elenco.
+*/
+html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-details-body::before {
+  content: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient-wash {
+    filter: blur(8px) brightness(0.35);
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(100);
+  }
+
+  html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-ambient > .movie-ambient-glow {
+    opacity: 0.5;
+  }
+
+  html[data-acrylic-bg="on"] :is(.page-movie-details, .page-series-details) .movie-billboard .movie-ambient-glow--hero {
+    mix-blend-mode: normal;
+    opacity: 0.52;
+  }
+}
+
+html[data-acrylic-bg="on"][data-theme="glass"] .theme-scene {
+  display: none;
+}
+
+html[data-acrylic-bg="on"][data-theme="glass"] body,
+html[data-acrylic-bg="on"][data-theme="crimson"] body,
+html[data-acrylic-bg="on"][data-theme="orbit"] body {
+  background: var(--atomix-bg);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-acrylic-bg="on"] .page-backdrop__image {
+    opacity: 0.28;
+  }
+
+  html[data-acrylic-bg="on"] :is(
+    .settings-nav,
+    .settings-card,
+    .settings-shelf,
+    .monitor-card,
+    .user-menu-panel,
+    .theme-option,
+    .library-stat,
+    .library-card,
+    .shelf-wizard-panel,
+    .shelf-wizard-preview,
+    .cast-dialog-panel,
+    .calendar-dialog,
+    .discover-list-dialog,
+    .discover-list-card,
+    .discover-toast,
+    .discover-list-add,
+    .discover-search-panel,
+    .discover-source-chip,
+    .discover-control-btn,
+    .discover-list-view-toggle,
+    .discover-list-dialog-close,
+    .technical-modal-card,
+    .notice-panel
+  ) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--atomix-bg-raised) 92%, #000);
+  }
+}

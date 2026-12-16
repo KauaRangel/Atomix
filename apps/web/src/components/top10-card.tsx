@@ -4,14 +4,15 @@ export type Top10CardProps = CardProps & {
   rank: number;
 };
 
-export function Top10Card({ rank, item, orientation = "vertical" }: Top10CardProps) {
+export function Top10Card({ rank, item, preview = false, orientation = "vertical" }: Top10CardProps) {
+  const digits = String(rank).length;
   return (
-    <article className={`top10-card top10-card-${orientation}`}>
-      <span className="top10-rank" aria-hidden="true">
+    <article className={`top10-card${orientation === "horizontal" ? " is-horizontal" : ""} top10-card-digits-${digits}`}>
+      <span className={`top10-rank${rank === 1 ? " is-one" : ""}`} aria-hidden="true">
         {rank}
       </span>
-      <span className="sr-only">Posição {rank}</span>
-      <Card item={item} orientation={orientation} />
+      {preview ? null : <span className="sr-only">Posição {rank}</span>}
+      <Card item={item} orientation={orientation} preview={preview} />
     </article>
   );
 }

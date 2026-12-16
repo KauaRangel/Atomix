@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/page-intro";
-import { SeriesCatalog } from "@/components/series-catalog";
+import { AreaCatalog } from "@/components/area-catalog";
 
 export const metadata: Metadata = {
   title: "Séries",
@@ -9,11 +8,7 @@ export const metadata: Metadata = {
 export default function SeriesPage() {
   return (
     <div className="page">
-      <PageIntro
-        title="Séries"
-        description="Séries populares do TMDB. A reprodução e o progresso ainda não estão disponíveis."
-      />
-      <SeriesCatalog />
+      <AreaCatalog area="series" heading="Séries" />
     </div>
   );
 }

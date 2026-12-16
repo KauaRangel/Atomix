@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Oscar">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6e2a2"/>
+      <stop offset="55%" stop-color="#d7b15a"/>
+      <stop offset="100%" stop-color="#a67c2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1520"/>
+  <g fill="url(#g)">
+    <circle cx="32" cy="14" r="6.2"/>
+    <path d="M26.2 19.5c1.4 2.2 3.4 3.6 5.8 3.6s4.4-1.4 5.8-3.6c.7 2.8.7 5.8 0 8.6H26.2c-.7-2.8-.7-5.8 0-8.6z"/>
+    <path d="M29.2 28.5h5.6v14.8c0 1.2-.5 2.1-1.4 2.6-.9.5-2 .5-2.8 0-.9-.5-1.4-1.4-1.4-2.6V28.5z"/>
+    <path d="M22.5 48.5h19c1.4 0 2.5 1.1 2.5 2.5v1.2H20v-1.2c0-1.4 1.1-2.5 2.5-2.5z"/>
+    <path d="M24.8 45.2h14.4c.8 0 1.4.6 1.4 1.4v1.9H23.4v-1.9c0-.8.6-1.4 1.4-1.4z"/>
+  </g>
+</svg>
