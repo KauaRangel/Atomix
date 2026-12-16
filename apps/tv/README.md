@@ -49,7 +49,9 @@ APK: `apps/tv/app/build/outputs/apk/debug/app-debug.apk`
 3. No PC, copie o link direto do APK (Release no GitHub ou arquivo hospedado).
 4. No Downloader, digite o código/URL e baixe.
 5. Abra o APK instalado → **Atomix TV**.
-6. Informe `http://IP-DO-SEU-PC:3000` e confirme.
+6. Informe o endereço e confirme:
+   - Site online: `https://kauazinlab.online` (ou o seu domínio)
+   - PC na rede: `http://IP-DO-SEU-PC:3000`
 
 ### Pelo cabo / ADB (avançado)
 
