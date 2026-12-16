@@ -1,5 +1,4 @@
 # Atomix
-<<<<<<< HEAD
 
 Aplicativo de streaming para organizar e reproduzir filmes e séries. Esta etapa contém apenas a estrutura inicial: interface web, API central, PostgreSQL e documentação OpenAPI.
 
@@ -161,6 +160,3 @@ git push -u origin master
 ```
 
 Arquivos `.env`, `node_modules`, mídia local e pastas de build estão no `.gitignore`.
-=======
-Uma central de streaming
->>>>>>> e196277128004f0d1c7b3241b7a10dc7cd0dbd9c
