@@ -137,19 +137,19 @@ class MainActivity : ComponentActivity() {
         if (view == null) return
         try {
             val script = loadTvNavScript()
-            // evaluateJavascript espera expressão; encapsula em IIFE já presente no arquivo
             val payload = JSONObject.quote(script)
-            view.evaluateJavascript("(0,eval)($payload)", null)
-            // Reinjeta um pouco depois — cards da home carregam async
+            // 1ª carga registra o D-pad; reinjeções só chamam boot (cards async)
+            val run = "(0,eval)($payload)"
+            view.evaluateJavascript(run, null)
             view.postDelayed({
                 try {
-                    view.evaluateJavascript("(0,eval)($payload)", null)
+                    view.evaluateJavascript(run, null)
                 } catch (_: Exception) {
                 }
             }, 1200)
             view.postDelayed({
                 try {
-                    view.evaluateJavascript("(0,eval)($payload)", null)
+                    view.evaluateJavascript(run, null)
                 } catch (_: Exception) {
                 }
             }, 3000)

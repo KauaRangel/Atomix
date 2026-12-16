@@ -290,105 +290,126 @@ export function SiteHeader() {
     return null;
   }
 
+  const searchForm = (
+    <form
+      ref={searchRef}
+      className={searchOpen ? "search-form is-open" : "search-form"}
+      onSubmit={onSearch}
+      role="search"
+    >
+      <button
+        type="button"
+        className="search-toggle"
+        aria-label={searchOpen ? "Fechar pesquisa" : "Abrir pesquisa"}
+        aria-expanded={searchOpen}
+        onClick={() => {
+          setSearchOpen((open) => {
+            clearSearchInput();
+            return !open;
+          });
+        }}
+      >
+        <SearchIcon className="search-icon" />
+      </button>
+      <label className="sr-only" htmlFor="site-search">
+        Pesquisar títulos
+      </label>
+      <input
+        ref={searchInputRef}
+        id="site-search"
+        name="q"
+        type="search"
+        placeholder="Títulos, pessoas, gêneros"
+        autoComplete="off"
+        tabIndex={searchOpen ? 0 : -1}
+      />
+    </form>
+  );
+
+  const mainNav = links.length > 0 ? (
+    <div className="main-nav">
+      <GooeyNav
+        className="atomix-gooey-nav"
+        aria-label="Seções principais"
+        items={links}
+        activeIndex={activeIndex}
+        onChange={(index) => setPendingActiveIndex(index)}
+        theme="dark"
+        frame={false}
+        size="lg"
+        animationTime={520}
+        particleCount={isTv ? 0 : 12}
+        timeVariance={220}
+        spread={48}
+        gooeyness={0.48}
+        wobble={0.42}
+        hoverEffect={!isTv}
+        color={themeColors.pill}
+        activeTextColor={themeColors.onPill}
+        colors={[themeColors.pill, themeColors.tint]}
+        style={
+          {
+            "--gn-ink": "var(--atomix-text)",
+            "--gn-muted": "var(--atomix-muted)",
+            "--gn-font": isTv ? "1.15rem" : "1.08rem",
+            "--gn-x": "0.9rem",
+            "--gn-y": "0.55rem",
+            "--gn-gap": isTv ? "0.55rem" : "0.35rem",
+          } as CSSProperties
+        }
+      />
+    </div>
+  ) : null;
+
   return (
-    <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
-      <div className="site-header-bar">
-        <SiteLogo />
-
-        <div className="main-nav">
-          {links.length > 0 ? (
-            <GooeyNav
-              className="atomix-gooey-nav"
-              aria-label="Seções principais"
-              items={links}
-              activeIndex={activeIndex}
-              onChange={(index) => setPendingActiveIndex(index)}
-              theme="dark"
-              frame={false}
-              size="lg"
-              animationTime={520}
-              particleCount={12}
-              timeVariance={220}
-              spread={48}
-              gooeyness={0.48}
-              wobble={0.42}
-              hoverEffect
-              color={themeColors.pill}
-              activeTextColor={themeColors.onPill}
-              colors={[themeColors.pill, themeColors.tint]}
-              style={
-                {
-                  "--gn-ink": "var(--atomix-text)",
-                  "--gn-muted": "var(--atomix-muted)",
-                  "--gn-font": "1.08rem",
-                  "--gn-x": "0.9rem",
-                  "--gn-y": "0.55rem",
-                  "--gn-gap": "0.35rem",
-                } as CSSProperties
-              }
-            />
-          ) : null}
-        </div>
-
-        <div className="header-actions">
-          <form
-            ref={searchRef}
-            className={searchOpen ? "search-form is-open" : "search-form"}
-            onSubmit={onSearch}
-            role="search"
-          >
-            <button
-              type="button"
-              className="search-toggle"
-              aria-label={searchOpen ? "Fechar pesquisa" : "Abrir pesquisa"}
-              aria-expanded={searchOpen}
-              onClick={() => {
-                setSearchOpen((open) => {
-                  // Sempre limpa: não guarda o último termo ao reabrir.
-                  clearSearchInput();
-                  return !open;
-                });
-              }}
-            >
-              <SearchIcon className="search-icon" />
-            </button>
-            <label className="sr-only" htmlFor="site-search">
-              Pesquisar títulos
-            </label>
-            <input
-              ref={searchInputRef}
-              id="site-search"
-              name="q"
-              type="search"
-              placeholder="Títulos, pessoas, gêneros"
-              autoComplete="off"
-              tabIndex={searchOpen ? 0 : -1}
-            />
-          </form>
-
-          {!compactHeader ? (
-            <>
-              {shortcuts.party ? <WatchPartyMenu /> : null}
-              <HeaderTools shortcuts={shortcuts} />
-            </>
-          ) : null}
-          <UserMenu />
-
-          <button
-            type="button"
-            className="icon-button menu-toggle"
-            aria-expanded={menuOpen}
-            aria-controls={menuId}
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? (
-              <CloseIcon className="action-icon" />
-            ) : (
-              <MenuIcon className="action-icon" />
-            )}
-          </button>
-        </div>
+    <header
+      className={`site-header${scrolled ? " is-scrolled" : ""}${isTv ? " is-tv-header" : ""}`}
+    >
+      <div className={`site-header-bar${isTv ? " is-tv" : ""}`}>
+        {isTv ? (
+          <>
+            {/* TV / Netflix: avatar à esquerda · busca+menus ao centro · logo à direita */}
+            <div className="tv-header-left">
+              <UserMenu />
+            </div>
+            <div className="tv-header-center">
+              {searchForm}
+              {mainNav}
+            </div>
+            <div className="tv-header-right">
+              <SiteLogo />
+            </div>
+          </>
+        ) : (
+          <>
+            <SiteLogo />
+            {mainNav}
+            <div className="header-actions">
+              {searchForm}
+              {!compactHeader ? (
+                <>
+                  {shortcuts.party ? <WatchPartyMenu /> : null}
+                  <HeaderTools shortcuts={shortcuts} />
+                </>
+              ) : null}
+              <UserMenu />
+              <button
+                type="button"
+                className="icon-button menu-toggle"
+                aria-expanded={menuOpen}
+                aria-controls={menuId}
+                aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? (
+                  <CloseIcon className="action-icon" />
+                ) : (
+                  <MenuIcon className="action-icon" />
+                )}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {menuOpen ? (

@@ -1,32 +1,37 @@
 /**
- * Navegação D-pad tipo Netflix / Spotify TV:
- * ←→ muda card na mesma prateleira; ↑↓ muda de prateleira (com memória de coluna).
- * Injetado pelo app para funcionar mesmo se o site ainda não tiver o script React.
+ * Atomix TV — navegação D-pad (referência Netflix Android TV)
+ *
+ * Linhas: header → hero → cada prateleira
+ * ←→ na nav troca de página ao focar (sem OK)
+ * ↓ do Início → Assistir; ↓ do Hero → cards (Hero sobe com scroll)
  */
 (function () {
-  if (window.__atomixTvNav) return;
+  if (window.__atomixTvNavV2) {
+    try {
+      if (typeof window.__atomixTvBoot === "function") window.__atomixTvBoot();
+    } catch (e) {}
+    return;
+  }
   window.__atomixTvNav = true;
+  window.__atomixTvNavV2 = true;
 
   var STYLE_ID = "atomix-tv-nav-style";
   if (!document.getElementById(STYLE_ID)) {
     var style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent =
-      "html[data-client=tv] .shelf-arrow{display:none!important}" +
-      "html[data-client=tv] .continue-card-actions{display:none!important}" +
+      "html[data-client=tv] .shelf-arrow,html[data-client=tv] .continue-card-actions," +
+      "html[data-client=tv] .menu-toggle,html[data-client=tv] .header-tools," +
+      "html[data-client=tv] .watch-party{display:none!important}" +
       ".atomix-tv-focused{outline:none!important}" +
-      ".atomix-tv-focused .media-card-image," +
-      ".atomix-tv-focused .collection-tile-media," +
-      "a.atomix-tv-focused.button," +
-      "button.atomix-tv-focused{" +
-      "transform:scale(1.08)!important;" +
-      "box-shadow:0 0 0 3px #6eb6ff,0 14px 32px rgba(0,0,0,.5)!important;" +
-      "transition:transform .12s ease,box-shadow .12s ease!important;" +
+      ".atomix-tv-focused .media-card-image,.atomix-tv-focused .collection-tile-media{" +
+      "transform:scale(1.08)!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(0,0,0,.55)!important;" +
       "z-index:3;position:relative}" +
-      ".atomix-tv-focused.nav-link," +
-      ".atomix-tv-focused.search-toggle," +
-      ".atomix-tv-focused.avatar-button{" +
-      "outline:3px solid #6eb6ff!important;outline-offset:4px!important}";
+      ".hero-actions .atomix-tv-focused,.button-play.atomix-tv-focused,.button-info.atomix-tv-focused{" +
+      "outline:3px solid #fff!important;outline-offset:4px!important;transform:scale(1.05)}" +
+      ".search-toggle.atomix-tv-focused,.avatar-button.atomix-tv-focused{" +
+      "outline:3px solid #fff!important;outline-offset:4px!important;border-radius:.65rem}" +
+      "html[data-client=tv],html[data-client=tv] *{cursor:none!important}";
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -35,20 +40,17 @@
     document.documentElement.classList.add("is-tv-client");
   } catch (e) {}
 
-  /** @type {Record<string, number>} */
   var memory = {};
   var current = null;
-  var rowId = null;
+  var navTimer = null;
 
   function visible(el) {
     if (!el || !el.getBoundingClientRect) return false;
     var r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6) return false;
     var cs = window.getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0")
-      return false;
-    if (el.closest("[aria-hidden='true'],[disabled],.shelf-arrow,.is-preview"))
-      return false;
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false;
+    if (el.closest("[aria-hidden='true'],[disabled],.shelf-arrow,.is-preview,.logo")) return false;
     return true;
   }
 
@@ -57,47 +59,59 @@
   }
 
   function headerItems() {
-    return qsa(
-      ".main-nav a, .atomix-gooey-nav a, a.nav-link, .search-toggle, .avatar-button, .mobile-nav a.nav-link",
-    ).filter(visible);
+    var out = [];
+    var avatar = document.querySelector(".tv-header-left .avatar-button, .site-header .avatar-button");
+    if (avatar && visible(avatar)) out.push(avatar);
+    var search = document.querySelector(".tv-header-center .search-toggle, .site-header .search-toggle");
+    if (search && visible(search)) out.push(search);
+    qsa(".tv-header-center .atomix-gooey-nav a, .main-nav .atomix-gooey-nav a, .main-nav a").forEach(function (a) {
+      if (visible(a) && out.indexOf(a) < 0) out.push(a);
+    });
+    return out;
   }
 
   function heroItems() {
-    return qsa(".hero-actions a, .hero-actions button, .button-play, .button-info, .hero-sound").filter(
+    return qsa(".hero-actions .button-play, .hero-actions .button-info, .hero-actions a, .hero-actions button").filter(
       visible,
     );
-  }
-
-  function shelfRows() {
-    return qsa(".shelf").filter(function (shelf) {
-      return shelfCards(shelf).length > 0;
-    });
   }
 
   function shelfCards(shelf) {
     return qsa("a.media-card-link, a.collection-tile", shelf).filter(visible);
   }
 
-  /**
-   * Linhas: header → hero → cada .shelf (como no modelo Netflix: row + coluna).
-   * @returns {{id:string, items:HTMLElement[]}[]}
-   */
   function buildRows() {
     var rows = [];
     var header = headerItems();
-    if (header.length) rows.push({ id: "header", items: header });
+    if (header.length) rows.push({ id: "header", items: header, kind: "header" });
     var hero = heroItems();
-    if (hero.length) rows.push({ id: "hero", items: hero });
-    shelfRows().forEach(function (shelf, i) {
-      var id = shelf.id || "shelf-" + i;
-      rows.push({ id: id, items: shelfCards(shelf) });
+    if (hero.length) rows.push({ id: "hero", items: hero, kind: "hero" });
+    qsa(".shelf").forEach(function (shelf, i) {
+      var items = shelfCards(shelf);
+      if (items.length) rows.push({ id: shelf.id || "shelf-" + i, items: items, kind: "shelf" });
     });
-    // Fallback: qualquer card solto
-    if (rows.length === 0) {
-      var all = qsa("a.media-card-link, a, button").filter(visible);
-      if (all.length) rows.push({ id: "all", items: all });
-    }
     return rows;
+  }
+
+  function findInicio(rows) {
+    if (!rows.length || rows[0].kind !== "header") return null;
+    var items = rows[0].items;
+    for (var i = 0; i < items.length; i++) {
+      var a = items[i];
+      if (a.tagName === "A") {
+        try {
+          var path = new URL(a.href, location.href).pathname;
+          if (path === "/" || /in[ií]cio/i.test(a.textContent || "")) return { row: 0, col: i };
+        } catch (e) {}
+      }
+    }
+    // Fallback: primeiro link de nav (pula avatar e busca)
+    for (var j = 0; j < items.length; j++) {
+      if (items[j].tagName === "A" && items[j].closest(".atomix-gooey-nav, .main-nav")) {
+        return { row: 0, col: j };
+      }
+    }
+    return { row: 0, col: Math.min(2, items.length - 1) };
   }
 
   function findLocation(el) {
@@ -106,12 +120,36 @@
       var c = rows[r].items.indexOf(el);
       if (c >= 0) return { rows: rows, row: r, col: c };
     }
-    // Foco em filho → sobe
     if (el && el.closest) {
-      var parent = el.closest("a.media-card-link, a.collection-tile, a, button");
+      var parent = el.closest("a, button");
       if (parent && parent !== el) return findLocation(parent);
     }
     return { rows: rows, row: -1, col: -1 };
+  }
+
+  function headerHeight() {
+    var h = document.querySelector(".site-header");
+    return h ? h.getBoundingClientRect().height : 72;
+  }
+
+  function scrollForShelves() {
+    var first = document.querySelector(".shelf");
+    if (!first) return;
+    var top = first.getBoundingClientRect().top + window.scrollY - headerHeight() - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  function scrollForHero() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function scrollCardIntoShelf(el) {
+    var track = el.closest && el.closest(".shelf-track");
+    if (!track) return;
+    var er = el.getBoundingClientRect();
+    var tr = track.getBoundingClientRect();
+    var targetLeft = er.left - tr.left + track.scrollLeft - tr.width * 0.28;
+    track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }
 
   function markFocused(el) {
@@ -127,49 +165,62 @@
         el.focus();
       } catch (e2) {}
     }
-    // Scroll vertical da página
-    try {
-      el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-    } catch (e3) {
-      el.scrollIntoView(true);
-    }
-    // Scroll horizontal da prateleira — pivot ~30% da esquerda (Android TV BringIntoView)
-    var track = el.closest && el.closest(".shelf-track");
-    if (track) {
-      var er = el.getBoundingClientRect();
-      var tr = track.getBoundingClientRect();
-      var targetLeft = er.left - tr.left + track.scrollLeft - tr.width * 0.28;
-      track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-    }
     current = el;
   }
 
-  function focusAt(rows, row, col) {
+  /** Nav principal: só focar já muda de página (sem OK). */
+  function maybeAutoNavigate(el) {
+    if (!el || el.tagName !== "A") return;
+    if (!el.closest(".atomix-gooey-nav, .main-nav")) return;
+    try {
+      var url = new URL(el.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname) return;
+      if (navTimer) clearTimeout(navTimer);
+      navTimer = setTimeout(function () {
+        el.click();
+      }, 40);
+    } catch (e) {}
+  }
+
+  function focusAt(rows, row, col, opts) {
+    opts = opts || {};
     if (!rows.length) return;
     row = Math.max(0, Math.min(row, rows.length - 1));
     var items = rows[row].items;
     if (!items.length) return;
-    // Memória de coluna por prateleira (focusRestorer)
     var remembered = memory[rows[row].id];
-    if (typeof remembered === "number" && col < 0) {
-      col = remembered;
-    }
+    if (typeof remembered === "number" && col < 0) col = remembered;
     if (col < 0) col = 0;
     col = Math.max(0, Math.min(col, items.length - 1));
     memory[rows[row].id] = col;
-    rowId = rows[row].id;
-    markFocused(items[col]);
+    var el = items[col];
+    markFocused(el);
+
+    if (rows[row].kind === "shelf") {
+      scrollForShelves();
+      try {
+        el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      } catch (e) {}
+      scrollCardIntoShelf(el);
+    } else if (rows[row].kind === "hero") {
+      scrollForHero();
+    } else if (rows[row].kind === "header") {
+      scrollForHero();
+      if (!opts.skipNav) maybeAutoNavigate(el);
+    }
   }
 
   function move(dir) {
     var loc = findLocation(current || document.activeElement);
     var rows = loc.rows;
     if (!rows.length) return;
-
     var row = loc.row;
     var col = loc.col;
     if (row < 0) {
-      focusAt(rows, rows.length > 1 ? 1 : 0, 0);
+      var ini = findInicio(rows);
+      if (ini) focusAt(rows, ini.row, ini.col, { skipNav: true });
+      else focusAt(rows, 0, 0, { skipNav: true });
       return;
     }
 
@@ -182,11 +233,32 @@
       return;
     }
     if (dir === "up") {
-      if (row > 0) focusAt(rows, row - 1, -1);
+      if (row > 0) {
+        var prev = row - 1;
+        // Da 1ª prateleira sobe pro Hero (Assistir), não pro meio da nav
+        if (rows[row].kind === "shelf" && rows[prev] && rows[prev].kind === "hero") {
+          focusAt(rows, prev, 0);
+        } else if (rows[row].kind === "hero") {
+          var iniUp = findInicio(rows);
+          focusAt(rows, iniUp ? iniUp.row : prev, iniUp ? iniUp.col : -1, { skipNav: true });
+        } else {
+          focusAt(rows, prev, -1, { skipNav: rows[prev].kind === "header" });
+        }
+      }
       return;
     }
     if (dir === "down") {
-      if (row < rows.length - 1) focusAt(rows, row + 1, -1);
+      if (row < rows.length - 1) {
+        var next = row + 1;
+        if (rows[row].kind === "header") {
+          // Prefer Assistir (índice 0 do hero)
+          focusAt(rows, next, 0);
+        } else if (rows[row].kind === "hero") {
+          focusAt(rows, next, 0);
+        } else {
+          focusAt(rows, next, -1);
+        }
+      }
     }
   }
 
@@ -209,7 +281,6 @@
   function onKeyDown(e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (isTyping(e.target)) return;
-
     var dir = dirFromEvent(e);
     if (dir) {
       e.preventDefault();
@@ -217,12 +288,15 @@
       move(dir);
       return;
     }
-
-    // OK / Enter / DPAD_CENTER
     var c = e.keyCode || e.which;
     if (e.key === "Enter" || c === 13 || c === 23) {
       var el = current || document.activeElement;
       if (el && el.click && !isTyping(el)) {
+        // Nav já navega no foco — Enter só para busca/avatar/hero/cards
+        if (el.closest && el.closest(".atomix-gooey-nav, .main-nav") && el.tagName === "A") {
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         el.click();
       }
@@ -232,19 +306,12 @@
   function bootFocus() {
     var rows = buildRows();
     if (!rows.length) return;
-    // Começa no hero ou na 1ª prateleira — não no header
-    var start = 0;
-    for (var i = 0; i < rows.length; i++) {
-      if (rows[i].id === "hero" || rows[i].id.indexOf("shelf") === 0 || rows[i].id !== "header") {
-        if (rows[i].id !== "header") {
-          start = i;
-          break;
-        }
-      }
-    }
-    if (rows[0] && rows[0].id === "header" && rows.length > 1) start = 1;
-    focusAt(rows, start, 0);
+    var ini = findInicio(rows);
+    if (ini) focusAt(rows, ini.row, ini.col, { skipNav: true });
+    else focusAt(rows, 0, 0, { skipNav: true });
   }
+
+  window.__atomixTvBoot = bootFocus;
 
   document.addEventListener("keydown", onKeyDown, true);
 
@@ -252,23 +319,37 @@
   var timer = setInterval(function () {
     tries++;
     var rows = buildRows();
-    var hasShelf = rows.some(function (r) {
-      return r.id !== "header" && r.id !== "hero";
+    var hasHeader = rows.some(function (r) {
+      return r.kind === "header";
     });
-    if (hasShelf || tries > 40) {
+    if ((hasHeader && rows[0].items.length >= 2) || tries > 50) {
       clearInterval(timer);
       if (!current || !document.body.contains(current)) bootFocus();
     }
-  }, 250);
+  }, 200);
 
-  // Re-foco após navegação SPA (Next.js)
   var lastHref = location.href;
   setInterval(function () {
     if (location.href !== lastHref) {
       lastHref = location.href;
       current = null;
-      setTimeout(bootFocus, 500);
-      setTimeout(bootFocus, 1500);
+      setTimeout(function () {
+        var rows = buildRows();
+        // Mantém foco no item de nav da página atual
+        if (rows[0] && rows[0].kind === "header") {
+          for (var i = 0; i < rows[0].items.length; i++) {
+            var a = rows[0].items[i];
+            if (a.tagName !== "A") continue;
+            try {
+              if (new URL(a.href, location.href).pathname === location.pathname) {
+                focusAt(rows, 0, i, { skipNav: true });
+                return;
+              }
+            } catch (e) {}
+          }
+        }
+        bootFocus();
+      }, 450);
     }
-  }, 400);
+  }, 350);
 })();

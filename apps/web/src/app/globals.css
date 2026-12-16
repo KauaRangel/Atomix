@@ -12037,7 +12037,8 @@ button.media-card {
   text-underline-offset: 0.15em;
 }
 
-/* Cliente TV / Fire TV (?client=tv): D-pad e foco nos cards */
+/* ========== Cliente TV / Fire TV (?client=tv) ========== */
+
 html[data-client="tv"] :focus-visible,
 html[data-client="tv"] :focus {
   outline: 3px solid color-mix(in srgb, var(--atomix-accent) 85%, white);
@@ -12049,12 +12050,83 @@ html[data-client="tv"] a[href="/configuracoes"] {
   display: none !important;
 }
 
-/* Setas do mouse atrapalham o D-pad — esconde na TV */
-html[data-client="tv"] .shelf-arrow {
+html[data-client="tv"] .shelf-arrow,
+html[data-client="tv"] .continue-card-actions,
+html[data-client="tv"] .menu-toggle,
+html[data-client="tv"] .header-tools,
+html[data-client="tv"] .watch-party {
   display: none !important;
 }
 
-/* Card com foco bem óbvio no controle remoto (classe do nav espacial) */
+html[data-client="tv"],
+html[data-client="tv"] * {
+  cursor: none !important;
+}
+
+/* Header estilo Netflix TV: avatar | busca+nav | logo */
+html[data-client="tv"] .site-header-bar.is-tv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  /* Margem segura (não colado na borda da TV) */
+  padding-left: clamp(2.5rem, 5vw, 4.5rem);
+  padding-right: clamp(2.5rem, 5vw, 4.5rem);
+  min-height: 4.25rem;
+}
+
+html[data-client="tv"] .tv-header-left {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+
+html[data-client="tv"] .tv-header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+html[data-client="tv"] .tv-header-right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+
+html[data-client="tv"] .tv-header-right .logo {
+  pointer-events: none;
+}
+
+html[data-client="tv"] .tv-header-center .search-form {
+  flex-shrink: 0;
+}
+
+html[data-client="tv"] .tv-header-center .main-nav {
+  display: flex;
+  overflow: visible;
+}
+
+html[data-client="tv"] .tv-header-center .search-toggle {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* Foco na pill da nav (Início etc.) */
+html[data-client="tv"] .atomix-gooey-nav a.atomix-tv-focused,
+html[data-client="tv"] .atomix-gooey-nav a:focus {
+  outline: none;
+}
+
+html[data-client="tv"] .search-toggle.atomix-tv-focused,
+html[data-client="tv"] .avatar-button.atomix-tv-focused {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  border-radius: 0.65rem;
+}
+
+/* Cards / botões Hero */
 html[data-client="tv"] .media-card-link:focus,
 html[data-client="tv"] .media-card-link:focus-visible,
 html[data-client="tv"] .atomix-tv-focused {
@@ -12076,18 +12148,17 @@ html[data-client="tv"] .atomix-tv-focused .collection-tile-media {
   z-index: 3;
 }
 
+html[data-client="tv"] .button-play.atomix-tv-focused,
+html[data-client="tv"] .button-info.atomix-tv-focused,
+html[data-client="tv"] .hero-actions .atomix-tv-focused {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  transform: scale(1.05);
+}
+
 html[data-client="tv"] .media-card-image,
 html[data-client="tv"] .collection-tile-media {
   transform-origin: center center;
 }
 
-/* Ações “continuar assistindo” dentro do card confundem o foco na TV */
-html[data-client="tv"] .continue-card-actions {
-  display: none !important;
-}
-
-/* Cursor some — é TV */
-html[data-client="tv"],
-html[data-client="tv"] * {
-  cursor: none !important;
-}
+/* Ao focar prateleiras, a Hero sobe com o scroll — sticky header permanece */
