@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 
 /**
  * Endereço do servidor Atomix + verificação de atualização do APK.
+ * Na abertura normal já vai para kauazinlab.online — esta tela só com Menu.
  */
 class SetupActivity : ComponentActivity() {
     private var pendingUpdate: AppUpdate.Remote? = null
@@ -17,7 +18,10 @@ class SetupActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val force = intent?.getBooleanExtra(EXTRA_FORCE_SETUP, false) == true
-        if (!force && Prefs.isConfigured(this)) {
+        Prefs.ensureDefaultConfigured(this)
+
+        // Abre direto no site padrão — não pede digitação toda vez
+        if (!force) {
             openMain(Prefs.getServerUrl(this))
             return
         }
@@ -61,7 +65,6 @@ class SetupActivity : ComponentActivity() {
                                 R.string.update_available,
                                 remote.versionName,
                             )
-                            updateButton.text = getString(R.string.setup_check_update)
                             AppUpdate.downloadAndInstall(this, remote)
                         }
                     },
@@ -75,7 +78,6 @@ class SetupActivity : ComponentActivity() {
             }
         }
 
-        // Checagem silenciosa ao abrir o setup
         AppUpdate.checkAsync(this) { result ->
             result.getOrNull()?.let { remote ->
                 pendingUpdate = remote

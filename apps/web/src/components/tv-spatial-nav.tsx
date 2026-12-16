@@ -5,169 +5,70 @@ import { usePathname } from "next/navigation";
 import { useIsTvClient } from "@/lib/use-client-mode";
 
 /**
- * Navegação D-pad / setas no modo TV (Fire TV WebView).
- * Sem isso, a página abre mas o foco não anda entre os cards das prateleiras.
+ * Navegação D-pad no modo TV — modelo Netflix / Spotify:
+ * ←→ card na mesma prateleira; ↑↓ muda de prateleira (com memória de coluna).
+ * Refs: Android TV focus system, Spotify TV spatial nav, directional-navigation.
+ *
+ * O APK também injeta atomix-tv-nav.js; este componente cobre o browser ?client=tv.
  */
-
-const FOCUSABLE_SELECTOR = [
-  "a.media-card-link",
-  "a.collection-tile",
-  ".hero-actions a",
-  ".hero-actions button",
-  ".hero-sound",
-  ".main-nav a",
-  ".atomix-gooey-nav a",
-  ".mobile-nav a.nav-link",
-  "a.nav-link",
-  ".search-toggle",
-  ".avatar-button",
-  ".user-menu-item",
-  ".who-profile",
-  ".button-play",
-  ".button-info",
-  "a.live-tv-card",
-  ".episode-card-play",
-].join(", ");
-
-const IGNORE_SELECTOR = [
-  ".shelf-arrow",
-  ".continue-card-action",
-  "[aria-hidden='true']",
-  "[disabled]",
-  ".is-preview",
-].join(", ");
 
 type Dir = "left" | "right" | "up" | "down";
 
-function isVisible(el: HTMLElement): boolean {
-  if (el.closest(IGNORE_SELECTOR)) {
+type Row = { id: string; items: HTMLElement[] };
+
+function visible(el: HTMLElement): boolean {
+  if (el.closest("[aria-hidden='true'],[disabled],.shelf-arrow,.is-preview,.continue-card-action")) {
     return false;
   }
-  const style = window.getComputedStyle(el);
-  if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") {
+  const cs = window.getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) {
     return false;
   }
-  const rect = el.getBoundingClientRect();
-  if (rect.width < 8 || rect.height < 8) {
-    return false;
-  }
-  // Pelo menos parcialmente na viewport (com folga para prateleiras)
-  if (rect.bottom < -80 || rect.top > window.innerHeight + 80) {
-    return false;
-  }
-  if (rect.right < -40 || rect.left > window.innerWidth + 40) {
-    return false;
-  }
-  return true;
+  const r = el.getBoundingClientRect();
+  return r.width >= 6 && r.height >= 6;
 }
 
-function collectFocusables(): HTMLElement[] {
-  const nodes = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-  const seen = new Set<HTMLElement>();
-  const out: HTMLElement[] = [];
-  for (const node of nodes) {
-    if (seen.has(node) || !isVisible(node)) {
-      continue;
+function qs(sel: string, root: ParentNode = document): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(sel)).filter(visible);
+}
+
+function buildRows(): Row[] {
+  const rows: Row[] = [];
+  const header = qs(
+    ".main-nav a, .atomix-gooey-nav a, a.nav-link, .search-toggle, .avatar-button, .mobile-nav a.nav-link",
+  );
+  if (header.length) rows.push({ id: "header", items: header });
+
+  const hero = qs(".hero-actions a, .hero-actions button, .button-play, .button-info, .hero-sound");
+  if (hero.length) rows.push({ id: "hero", items: hero });
+
+  document.querySelectorAll<HTMLElement>(".shelf").forEach((shelf, i) => {
+    const items = qs("a.media-card-link, a.collection-tile", shelf);
+    if (items.length) {
+      rows.push({ id: shelf.id || `shelf-${i}`, items });
     }
-    seen.add(node);
-    out.push(node);
-  }
-  return out;
-}
-
-function rectOf(el: HTMLElement) {
-  return el.getBoundingClientRect();
-}
-
-function centerOf(r: DOMRect) {
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-}
-
-/** Escolhe o melhor candidato na direção (navegação espacial geométrica). */
-function pickInDirection(current: HTMLElement, dir: Dir, candidates: HTMLElement[]): HTMLElement | null {
-  const from = rectOf(current);
-  const fromCenter = centerOf(from);
-  let best: HTMLElement | null = null;
-  let bestScore = Number.POSITIVE_INFINITY;
-
-  for (const candidate of candidates) {
-    if (candidate === current) {
-      continue;
-    }
-    const to = rectOf(candidate);
-    const toCenter = centerOf(to);
-
-    const dx = toCenter.x - fromCenter.x;
-    const dy = toCenter.y - fromCenter.y;
-
-    // Tem que estar claramente na direção pedida
-    const primary =
-      dir === "left" || dir === "right" ? dx : dy;
-    const secondary =
-      dir === "left" || dir === "right" ? dy : dx;
-
-    if (dir === "left" && primary >= -12) continue;
-    if (dir === "right" && primary <= 12) continue;
-    if (dir === "up" && primary >= -12) continue;
-    if (dir === "down" && primary <= 12) continue;
-
-    const primaryDist = Math.abs(primary);
-    const secondaryDist = Math.abs(secondary);
-
-    // Penaliza desvio no eixo perpendicular (mantém na mesma prateleira)
-    const score = primaryDist + secondaryDist * 2.8;
-
-    // Bônus se houver sobreposição no eixo perpendicular (mesmo “fileira/coluna”)
-    const overlap =
-      dir === "left" || dir === "right"
-        ? Math.min(from.bottom, to.bottom) - Math.max(from.top, to.top)
-        : Math.min(from.right, to.right) - Math.max(from.left, to.left);
-    const adjusted = overlap > 0 ? score - overlap * 0.35 : score + 120;
-
-    if (adjusted < bestScore) {
-      bestScore = adjusted;
-      best = candidate;
-    }
-  }
-
-  return best;
-}
-
-function focusElement(el: HTMLElement) {
-  el.focus({ preventScroll: true });
-  // Centraliza o card na prateleira / viewport
-  el.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest",
-    inline: "center",
   });
-  // Garante scroll do ancestral .shelf-track (alguns WebViews ignoram inline no scrollIntoView)
-  const track = el.closest(".shelf-track") as HTMLElement | null;
-  if (track) {
-    const cardRect = el.getBoundingClientRect();
-    const trackRect = track.getBoundingClientRect();
-    const delta =
-      cardRect.left +
-      cardRect.width / 2 -
-      (trackRect.left + trackRect.width / 2);
-    if (Math.abs(delta) > 8) {
-      track.scrollBy({ left: delta, behavior: "smooth" });
-    }
+
+  if (rows.length === 0) {
+    const all = qs("a.media-card-link, a, button");
+    if (all.length) rows.push({ id: "all", items: all });
   }
+  return rows;
 }
 
-function keyToDir(key: string): Dir | null {
-  switch (key) {
-    case "ArrowLeft":
-      return "left";
-    case "ArrowRight":
-      return "right";
-    case "ArrowUp":
-      return "up";
-    case "ArrowDown":
-      return "down";
-    default:
-      return null;
+function markFocused(el: HTMLElement) {
+  document.querySelectorAll(".atomix-tv-focused").forEach((n) => {
+    n.classList.remove("atomix-tv-focused");
+  });
+  el.classList.add("atomix-tv-focused");
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+  const track = el.closest(".shelf-track");
+  if (track instanceof HTMLElement) {
+    const er = el.getBoundingClientRect();
+    const tr = track.getBoundingClientRect();
+    const targetLeft = er.left - tr.left + track.scrollLeft - tr.width * 0.28;
+    track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }
 }
 
@@ -176,92 +77,122 @@ export function TvSpatialNav() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isTv) {
+    // Se o APK já injetou atomix-tv-nav.js, não duplica o listener
+    if (!isTv || window.__atomixTvNav) {
       return;
     }
 
     document.documentElement.classList.add("is-tv-client");
+    document.documentElement.setAttribute("data-client", "tv");
 
-    let cancelled = false;
+    const memory: Record<string, number> = {};
+    let current: HTMLElement | null = null;
 
-    const ensureInitialFocus = () => {
-      if (cancelled) return;
-      const active = document.activeElement as HTMLElement | null;
-      if (active && active !== document.body && active.matches?.(FOCUSABLE_SELECTOR)) {
+    function findLocation(el: Element | null): { rows: Row[]; row: number; col: number } {
+      const rows = buildRows();
+      if (el instanceof HTMLElement) {
+        for (let r = 0; r < rows.length; r++) {
+          const c = rows[r].items.indexOf(el);
+          if (c >= 0) return { rows, row: r, col: c };
+        }
+        const parent = el.closest("a.media-card-link, a.collection-tile, a, button");
+        if (parent instanceof HTMLElement && parent !== el) {
+          return findLocation(parent);
+        }
+      }
+      return { rows, row: -1, col: -1 };
+    }
+
+    function focusAt(rows: Row[], row: number, col: number) {
+      if (!rows.length) return;
+      row = Math.max(0, Math.min(row, rows.length - 1));
+      const items = rows[row].items;
+      if (!items.length) return;
+      const remembered = memory[rows[row].id];
+      if (typeof remembered === "number" && col < 0) col = remembered;
+      if (col < 0) col = 0;
+      col = Math.max(0, Math.min(col, items.length - 1));
+      memory[rows[row].id] = col;
+      current = items[col];
+      markFocused(items[col]);
+    }
+
+    function move(dir: Dir) {
+      const loc = findLocation(current ?? document.activeElement);
+      const { rows } = loc;
+      if (!rows.length) return;
+      let { row, col } = loc;
+      if (row < 0) {
+        focusAt(rows, rows[0]?.id === "header" && rows.length > 1 ? 1 : 0, 0);
         return;
       }
-      const list = collectFocusables();
-      const preferred =
-        list.find((el) => el.matches(".hero-actions a, .hero-actions button, .button-play")) ??
-        list.find((el) => el.matches("a.media-card-link")) ??
-        list[0];
-      if (preferred) {
-        focusElement(preferred);
-      }
-    };
+      if (dir === "left" && col > 0) focusAt(rows, row, col - 1);
+      else if (dir === "right" && col < rows[row].items.length - 1) focusAt(rows, row, col + 1);
+      else if (dir === "up" && row > 0) focusAt(rows, row - 1, -1);
+      else if (dir === "down" && row < rows.length - 1) focusAt(rows, row + 1, -1);
+    }
 
-    // Espera a home/hídratar cards
-    const t1 = window.setTimeout(ensureInitialFocus, 400);
-    const t2 = window.setTimeout(ensureInitialFocus, 1200);
+    function dirFromEvent(e: KeyboardEvent): Dir | null {
+      const c = e.keyCode || e.which;
+      if (e.key === "ArrowLeft" || c === 37) return "left";
+      if (e.key === "ArrowRight" || c === 39) return "right";
+      if (e.key === "ArrowUp" || c === 38) return "up";
+      if (e.key === "ArrowDown" || c === 40) return "down";
+      return null;
+    }
 
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey) {
-        return;
-      }
-      // Não intercepta digitação em campos
-      const target = event.target as HTMLElement | null;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
       if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
+        t &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
+          t.isContentEditable)
       ) {
         return;
       }
-
-      const dir = keyToDir(event.key);
-      if (!dir) {
+      const dir = dirFromEvent(e);
+      if (dir) {
+        e.preventDefault();
+        e.stopPropagation();
+        move(dir);
         return;
       }
-
-      const candidates = collectFocusables();
-      if (candidates.length === 0) {
-        return;
-      }
-
-      let current = document.activeElement as HTMLElement | null;
-      if (!current || current === document.body || !candidates.includes(current)) {
-        // Se o foco está num filho (ex.: botão dentro do card), sobe pro card
-        const shell = current?.closest?.(FOCUSABLE_SELECTOR) as HTMLElement | null;
-        current = shell && candidates.includes(shell) ? shell : null;
-      }
-
-      if (!current) {
-        event.preventDefault();
-        focusElement(candidates[0]);
-        return;
-      }
-
-      const next = pickInDirection(current, dir, candidates);
-      if (next) {
-        event.preventDefault();
-        event.stopPropagation();
-        focusElement(next);
-      } else {
-        // Evita o WebView “rolar a página inteira” sem mover o foco
-        event.preventDefault();
+      const c = e.keyCode || e.which;
+      if (e.key === "Enter" || c === 13 || c === 23) {
+        const el = current ?? (document.activeElement as HTMLElement | null);
+        if (el?.click) {
+          e.preventDefault();
+          el.click();
+        }
       }
     }
 
+    function bootFocus() {
+      const rows = buildRows();
+      if (!rows.length) return;
+      const start = rows[0]?.id === "header" && rows.length > 1 ? 1 : 0;
+      focusAt(rows, start, 0);
+    }
+
     window.addEventListener("keydown", onKeyDown, true);
+    const t1 = window.setTimeout(bootFocus, 400);
+    const t2 = window.setTimeout(bootFocus, 1400);
+
     return () => {
-      cancelled = true;
+      window.removeEventListener("keydown", onKeyDown, true);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [isTv, pathname]);
 
   return null;
+}
+
+declare global {
+  interface Window {
+    __atomixTvNav?: boolean;
+  }
 }

@@ -12054,21 +12054,26 @@ html[data-client="tv"] .shelf-arrow {
   display: none !important;
 }
 
-/* Card com foco bem óbvio no controle remoto */
+/* Card com foco bem óbvio no controle remoto (classe do nav espacial) */
 html[data-client="tv"] .media-card-link:focus,
-html[data-client="tv"] .media-card-link:focus-visible {
+html[data-client="tv"] .media-card-link:focus-visible,
+html[data-client="tv"] .atomix-tv-focused {
   outline: none;
 }
 
 html[data-client="tv"] .media-card-link:focus .media-card-image,
 html[data-client="tv"] .media-card-link:focus-visible .media-card-image,
 html[data-client="tv"] .collection-tile:focus .collection-tile-media,
-html[data-client="tv"] .collection-tile:focus-visible .collection-tile-media {
-  transform: scale(1.06);
+html[data-client="tv"] .collection-tile:focus-visible .collection-tile-media,
+html[data-client="tv"] .atomix-tv-focused .media-card-image,
+html[data-client="tv"] .atomix-tv-focused .collection-tile-media {
+  transform: scale(1.08);
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--atomix-accent) 90%, white),
-    0 12px 28px color-mix(in srgb, #000 45%, transparent);
+    0 14px 32px color-mix(in srgb, #000 50%, transparent);
   transition: transform 120ms ease, box-shadow 120ms ease;
+  position: relative;
+  z-index: 3;
 }
 
 html[data-client="tv"] .media-card-image,

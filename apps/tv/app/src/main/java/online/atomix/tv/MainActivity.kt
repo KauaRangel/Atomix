@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
-import android.widget.Toast
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -13,16 +12,19 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import org.json.JSONObject
 
 /**
  * Shell da interface Atomix na TV.
- * Carrega a web com ?client=tv — Admin some mesmo se a conta for administrador.
+ * Injeta navegação D-pad (prateleiras) para não depender do deploy da web.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var lastUrl: String = ""
+    private var tvNavScript: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,15 +47,16 @@ class MainActivity : ComponentActivity() {
         settings.databaseEnabled = true
         settings.mediaPlaybackRequiresUserGesture = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-        settings.userAgentString = "${settings.userAgentString} AtomixTV/0.1"
+        settings.userAgentString = "${settings.userAgentString} AtomixTV/0.3"
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
         settings.builtInZoomControls = false
         settings.displayZoomControls = false
-        // D-pad: setas vão para a página (navegação espacial na web)
         @Suppress("DEPRECATION")
         settings.setSupportMultipleWindows(false)
+        // Evita o WebView “roubar” o 1º foco para links aleatórios
+        settings.setNeedInitialFocus(false)
 
         WebView.setWebContentsDebuggingEnabled(true)
 
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                injectTvNavigation(view)
                 view?.requestFocus(android.view.View.FOCUS_DOWN)
             }
 
@@ -88,18 +92,17 @@ class MainActivity : ComponentActivity() {
                 description: String?,
                 failingUrl: String?,
             ) {
-                // API antiga (Fire OS mais velho)
                 if (android.os.Build.VERSION.SDK_INT < 23) {
                     showLoadError(failingUrl ?: lastUrl, errorCode, description.orEmpty())
                 }
             }
         }
 
+        Prefs.ensureDefaultConfigured(this)
         val base = intent.getStringExtra(EXTRA_URL) ?: Prefs.getServerUrl(this)
         lastUrl = Prefs.browseUrl(base)
         webView.loadUrl(lastUrl)
 
-        // Avisa se há APK novo no GitHub (instala pela tela de endereço / Menu)
         AppUpdate.checkAsync(this) { result ->
             val remote = result.getOrNull() ?: return@checkAsync
             Toast.makeText(
@@ -123,25 +126,43 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun loadTvNavScript(): String {
+        tvNavScript?.let { return it }
+        val script = assets.open("atomix-tv-nav.js").bufferedReader().use { it.readText() }
+        tvNavScript = script
+        return script
+    }
+
+    private fun injectTvNavigation(view: WebView?) {
+        if (view == null) return
+        try {
+            val script = loadTvNavScript()
+            // evaluateJavascript espera expressão; encapsula em IIFE já presente no arquivo
+            val payload = JSONObject.quote(script)
+            view.evaluateJavascript("(0,eval)($payload)", null)
+            // Reinjeta um pouco depois — cards da home carregam async
+            view.postDelayed({
+                try {
+                    view.evaluateJavascript("(0,eval)($payload)", null)
+                } catch (_: Exception) {
+                }
+            }, 1200)
+            view.postDelayed({
+                try {
+                    view.evaluateJavascript("(0,eval)($payload)", null)
+                } catch (_: Exception) {
+                }
+            }, 3000)
+        } catch (_: Exception) {
+        }
+    }
+
     private fun showLoadError(failingUrl: String, code: Int, description: String) {
         val safeUrl = failingUrl
             .replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
-        val hintHttps = if (failingUrl.startsWith("http://", ignoreCase = true)) {
-            val https = failingUrl.replaceFirst("http://", "https://", ignoreCase = true)
-            """
-            <p style="margin-top:24px">Se o Atomix está na internet (domínio), tente com <b>https://</b>:</p>
-            <p style="color:#9ec1ff;word-break:break-all">$https</p>
-            """.trimIndent()
-        } else {
-            """
-            <p style="margin-top:24px">Confira se o endereço está certo e se a TV está na internet.
-            Exemplo: <b>https://kauazinlab.online</b></p>
-            """.trimIndent()
-        }
-
         val html = """
             <!DOCTYPE html>
             <html><head><meta charset="utf-8">
@@ -158,7 +179,7 @@ class MainActivity : ComponentActivity() {
             <body><div class="box">
               <h1>Não foi possível abrir o Atomix</h1>
               <p>URL tentada:<br><code>$safeUrl</code></p>
-              $hintHttps
+              <p style="margin-top:24px">Padrão: <b>https://kauazinlab.online</b></p>
               <p class="meta">Código $code${if (description.isNotBlank()) " — $description" else ""}</p>
               <p class="meta">Pressione <b>Voltar</b> ou <b>Menu</b> para alterar o endereço.</p>
             </div></body></html>

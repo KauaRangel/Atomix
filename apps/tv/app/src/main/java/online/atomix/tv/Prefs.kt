@@ -9,12 +9,34 @@ object Prefs {
     private const val KEY_SERVER_URL = "server_url"
     private const val KEY_CONFIGURED = "configured"
 
-    /** Placeholder — no Fire TV use o IP do PC na rede ou o domínio HTTPS. */
-    const val DEFAULT_URL = "http://192.168.0.10:3000"
+    /** Servidor padrão — abre direto sem digitar. Menu no controle troca se precisar. */
+    const val DEFAULT_URL = "https://kauazinlab.online"
+
+    private val LEGACY_DEFAULTS = setOf(
+        "http://192.168.0.10:3000",
+        "https://192.168.0.10:3000",
+        "http://192.168.0.10",
+    )
 
     fun isConfigured(context: Context): Boolean {
         return context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_CONFIGURED, false)
+    }
+
+    /** Garante URL padrão salva para a próxima abertura. */
+    fun ensureDefaultConfigured(context: Context) {
+        val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_SERVER_URL, null)?.trim().orEmpty()
+        if (raw.isEmpty() || LEGACY_DEFAULTS.contains(raw)) {
+            prefs.edit()
+                .putString(KEY_SERVER_URL, DEFAULT_URL)
+                .putBoolean(KEY_CONFIGURED, true)
+                .apply()
+            return
+        }
+        if (!prefs.getBoolean(KEY_CONFIGURED, false)) {
+            prefs.edit().putBoolean(KEY_CONFIGURED, true).apply()
+        }
     }
 
     fun getServerUrl(context: Context): String {
@@ -22,7 +44,10 @@ object Prefs {
             .getString(KEY_SERVER_URL, DEFAULT_URL)
             ?.trim()
             .orEmpty()
-        return normalizeUrl(if (raw.isEmpty()) DEFAULT_URL else raw)
+        if (raw.isEmpty() || LEGACY_DEFAULTS.contains(raw)) {
+            return DEFAULT_URL
+        }
+        return normalizeUrl(raw)
     }
 
     fun setServerUrl(context: Context, url: String) {
@@ -43,7 +68,6 @@ object Prefs {
             return DEFAULT_URL
         }
 
-        // Remove espaços acidentais do controle remoto
         value = value.replace("\\s+".toRegex(), "")
 
         val hasScheme =
@@ -66,7 +90,6 @@ object Prefs {
         val normalized = normalizeUrl(base)
         val uri = Uri.parse(normalized)
         val builder = uri.buildUpon().clearQuery()
-        // Mantém query existente e garante client=tv
         val names = uri.queryParameterNames
         for (name in names) {
             if (name.equals("client", ignoreCase = true)) continue
@@ -75,7 +98,6 @@ object Prefs {
             }
         }
         builder.appendQueryParameter("client", "tv")
-        // Se a URL era só host sem path, path fica "/"
         if (uri.path.isNullOrEmpty()) {
             builder.path("/")
         }
@@ -88,7 +110,6 @@ object Prefs {
         if (hostPart == "localhost" || hostPart.endsWith(".local")) {
             return true
         }
-        // IPv4 privado / loopback
         val ipv4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")
         val match = ipv4.matchEntire(hostPart) ?: return false
         val a = match.groupValues[1].toIntOrNull() ?: return false
