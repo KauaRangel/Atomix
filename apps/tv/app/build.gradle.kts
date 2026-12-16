@@ -11,8 +11,27 @@ android {
         applicationId = "online.atomix.tv"
         minSdk = 25
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
+
+        buildConfigField(
+            "String",
+            "UPDATE_CHECK_URL",
+            "\"https://api.github.com/repos/KauaRangel/Atomix/releases?per_page=10\"",
+        )
+    }
+
+    signingConfigs {
+        create("update") {
+            // Keystore de sideload (Fire TV). Mesma chave em todo CI = atualização in-app funciona.
+            val store = rootProject.file("keystore/atomix-tv.jks")
+            if (store.exists()) {
+                storeFile = store
+                storePassword = "atomix-tv-update"
+                keyAlias = "atomix-tv"
+                keyPassword = "atomix-tv-update"
+            }
+        }
     }
 
     buildTypes {
@@ -22,11 +41,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfig = signingConfigs.getByName("update")
         }
         debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // Mesmo applicationId e mesma assinatura do release → update sobrescreve o app instalado
+            signingConfig = signingConfigs.getByName("update")
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
@@ -37,7 +61,6 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-
 }
 
 dependencies {

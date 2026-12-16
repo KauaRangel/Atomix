@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
+import android.widget.Toast
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -86,6 +87,16 @@ class MainActivity : ComponentActivity() {
         val base = intent.getStringExtra(EXTRA_URL) ?: Prefs.getServerUrl(this)
         lastUrl = Prefs.browseUrl(base)
         webView.loadUrl(lastUrl)
+
+        // Avisa se há APK novo no GitHub (instala pela tela de endereço / Menu)
+        AppUpdate.checkAsync(this) { result ->
+            val remote = result.getOrNull() ?: return@checkAsync
+            Toast.makeText(
+                this,
+                getString(R.string.update_banner, remote.versionName),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
 
         onBackPressedDispatcher.addCallback(
             this,

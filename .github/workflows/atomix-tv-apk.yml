@@ -46,39 +46,50 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease --no-daemon
         env:
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
+
+      - name: Read version
+        id: ver
+        run: |
+          CODE=$(grep -E 'versionCode\s*=' app/build.gradle.kts | head -1 | sed -E 's/.*versionCode\s*=\s*([0-9]+).*/\1/')
+          NAME=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -1 | sed -E 's/.*versionName\s*=\s*"([^"]+)".*/\1/')
+          echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: atomix-tv-debug
-          path: apps/tv/app/build/outputs/apk/debug/*.apk
+          name: atomix-tv-release
+          path: apps/tv/app/build/outputs/apk/release/*.apk
 
       - name: Prepare release asset
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         id: asset
         run: |
           mkdir -p /tmp/atomix-tv-release
-          cp app/build/outputs/apk/debug/*.apk /tmp/atomix-tv-release/atomix-tv-debug.apk
+          cp app/build/outputs/apk/release/*.apk /tmp/atomix-tv-release/atomix-tv.apk
           echo "tag=tv-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.asset.outputs.tag }}
-          name: Atomix TV ${{ steps.asset.outputs.tag }}
+          name: Atomix TV ${{ steps.ver.outputs.version_name }} (${{ steps.asset.outputs.tag }})
           body: |
-            APK de depuração do **Atomix TV** (Android TV / Fire TV).
+            APK do **Atomix TV** (Android TV / Fire TV).
 
-            1. Instale o app **Downloader** no Fire TV.
-            2. Baixe este `atomix-tv-debug.apk`.
-            3. Abra e informe `http://IP-DO-PC:3000`.
+            versionCode: ${{ steps.ver.outputs.version_code }}
+            versionName: ${{ steps.ver.outputs.version_name }}
 
+            O app verifica esta release sozinho (botão **Buscar atualização**).
+            Na primeira instalação pelo Downloader ainda é manual.
+
+            Endereço: `https://seu-dominio` ou `http://IP-DO-PC:3000`.
             Neste app **não existe Admin** — só assistir.
-          files: /tmp/atomix-tv-release/atomix-tv-debug.apk
+          files: /tmp/atomix-tv-release/atomix-tv.apk
           draft: false
           prerelease: true

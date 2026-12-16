@@ -8,10 +8,11 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 
 /**
- * Endereço do servidor Atomix (PC na mesma rede Wi‑Fi).
- * Ex.: http://192.168.0.15:3000
+ * Endereço do servidor Atomix + verificação de atualização do APK.
  */
 class SetupActivity : ComponentActivity() {
+    private var pendingUpdate: AppUpdate.Remote? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -26,6 +27,8 @@ class SetupActivity : ComponentActivity() {
         val input = findViewById<EditText>(R.id.serverUrlInput)
         val hint = findViewById<TextView>(R.id.setupHint)
         val openButton = findViewById<Button>(R.id.openButton)
+        val updateButton = findViewById<Button>(R.id.updateButton)
+        val updateStatus = findViewById<TextView>(R.id.updateStatus)
 
         input.setText(Prefs.getServerUrl(this))
         hint.text = getString(R.string.setup_hint)
@@ -35,6 +38,49 @@ class SetupActivity : ComponentActivity() {
             val url = Prefs.normalizeUrl(input.text?.toString().orEmpty())
             Prefs.setServerUrl(this, url)
             openMain(url)
+        }
+
+        updateButton.setOnClickListener {
+            val pending = pendingUpdate
+            if (pending != null) {
+                AppUpdate.downloadAndInstall(this, pending)
+                return@setOnClickListener
+            }
+            updateStatus.text = getString(R.string.update_checking)
+            AppUpdate.checkAsync(this) { result ->
+                result.fold(
+                    onSuccess = { remote ->
+                        if (remote == null) {
+                            updateStatus.text = getString(
+                                R.string.update_up_to_date,
+                                BuildConfig.VERSION_NAME,
+                            )
+                        } else {
+                            pendingUpdate = remote
+                            updateStatus.text = getString(
+                                R.string.update_available,
+                                remote.versionName,
+                            )
+                            updateButton.text = getString(R.string.setup_check_update)
+                            AppUpdate.downloadAndInstall(this, remote)
+                        }
+                    },
+                    onFailure = { err ->
+                        updateStatus.text = getString(
+                            R.string.update_check_failed,
+                            err.message ?: "erro",
+                        )
+                    },
+                )
+            }
+        }
+
+        // Checagem silenciosa ao abrir o setup
+        AppUpdate.checkAsync(this) { result ->
+            result.getOrNull()?.let { remote ->
+                pendingUpdate = remote
+                updateStatus.text = getString(R.string.update_available_ask, remote.versionName)
+            }
         }
     }
 

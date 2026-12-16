@@ -19,13 +19,29 @@ O app **não** sobe API nem banco. O Atomix precisa estar no ar no computador (D
 
 No `docker-compose` / `.env`, a web precisa escutar de forma que outros aparelhos alcancem o host (não só `127.0.0.1` no browser do PC). Em geral `http://IP-DO-PC:3000` na TV.
 
+## Atualização pelo próprio app
+
+A partir da versão **0.2.0**, o Atomix TV consulta os Releases do GitHub.
+
+1. Na tela do endereço (Menu no controle), use **Buscar atualização**.
+2. Se houver versão nova, o APK baixa e a TV pede para confirmar a instalação.
+3. Na primeira vez, permita “fontes desconhecidas” / instalar apps deste app.
+
+A **primeira** instalação (ou troca da versão antiga `.debug`) ainda é pelo Downloader.
+As seguintes podem ser só pelo botão no app.
+
 ## Build do APK (GitHub Actions)
 
 No repositório GitHub → **Actions** → workflow **Atomix TV APK** → *Run workflow*.
 
-O artefato `atomix-tv-debug.apk` fica disponível no resumo da execução. Baixe no celular/PC e envie para o Fire TV.
+Gera Release com tag `tv-…`, asset `atomix-tv.apk`, e no texto:
 
-Também é gerado um **Release** com tag `tv-…` quando o workflow roda na branch `main` (push em `apps/tv/**`).
+```
+versionCode: N
+versionName: x.y.z
+```
+
+O app usa essas linhas para saber se precisa atualizar.
 
 ## Build local (opcional)
 
@@ -38,7 +54,7 @@ gradle wrapper
 .\gradlew.bat assembleDebug
 ```
 
-APK: `apps/tv/app/build/outputs/apk/debug/app-debug.apk`
+APK: `apps/tv/app/build/outputs/apk/release/app-release.apk`
 
 ## Instalar no Fire TV (passo a passo)
 

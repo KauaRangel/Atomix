@@ -39,12 +39,37 @@
         android:textColorHint="#8496AD"
         android:textSize="20sp" />
 
-    <Button
-        android:id="@+id/openButton"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
-        android:minWidth="220dp"
-        android:text="@string/setup_open"
-        android:textSize="18sp" />
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/openButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="220dp"
+            android:text="@string/setup_open"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/updateButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:minWidth="220dp"
+            android:text="@string/setup_check_update"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/updateStatus"
+        android:layout_width="640dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textColor="#9EC1FF"
+        android:textSize="16sp" />
 </LinearLayout>
